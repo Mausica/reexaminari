@@ -8,9 +8,21 @@
   --color-brand: #1e3a5f;
   --color-brand-dark: #152a45;
   --color-on-brand: #ffffff;
-  /* Soft page, slightly lighter cards, no pure black on pure white */
-  --color-canvas: #eff1f4;
-  --color-surface: #fbfcfd;
+  /* Three soft layers: page, card, control. No pure black on pure white. */
+  --color-canvas: #e9edf3;
+  --color-surface: #f8fafc;
+  --color-raised: #ffffff;
+  --color-tint: #dfe8f4;
+  --color-glow: #dce5f1;
+  /* One quiet hue for each place a report can be */
+  --color-titular: #0b6377;
+  --color-titular-soft: #d8ecf1;
+  --color-sme: #6143a3;
+  --color-sme-soft: #e8e2f6;
+  --color-decan: #2450a4;
+  --color-decan-soft: #cddcf8;
+  --color-emerald-50: #dcf0e5;
+  --color-red-50: #fae5e5;
   --color-slate-500: #566275;
   --color-slate-900: #222b38;
 }
@@ -33,8 +45,18 @@
 /* The same names with evening values, so pages need no dark variants. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-canvas: #14181f;
-  --color-surface: #1c222b;
+  --color-canvas: #10141b;
+  --color-surface: #1a212b;
+  --color-raised: #242d39;
+  --color-tint: #283a53;
+  --color-glow: #1d2b42;
+  --color-titular: #86cfe0;
+  --color-titular-soft: #16343d;
+  --color-sme: #c3aff0;
+  --color-sme-soft: #302848;
+  --color-decan: #a3c1f5;
+  --color-decan-soft: #22334f;
+  --color-emerald-50: #1a3529;
   --color-brand: #9dbde6;
   --color-brand-dark: #b4cdee;
   --color-on-brand: #14202f;
@@ -66,6 +88,12 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  /* A still, faint light at the top of the page */
+  body {
+    background-image: linear-gradient(var(--color-glow), transparent 22rem);
+    background-repeat: no-repeat;
+  }
+
   h1, h2, h3, h4 {
     text-wrap: balance;
   }
@@ -90,18 +118,6 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
-}
-
-/* The crest file has a white background */
-.crest {
-  mix-blend-mode: multiply;
-}
-
-[data-theme="dark"] .crest {
-  mix-blend-mode: normal;
-  padding: 2px;
-  background: #ffffff;
-  border-radius: 6px;
 }
 
 /* Bottom sheet on phones, centred dialog from 640px up */

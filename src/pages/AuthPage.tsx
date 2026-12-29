@@ -23,9 +23,9 @@ export function AuthPage() {
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-8 px-6 py-10">
       <div className="text-center">
         <img
-          src="/assets/aistudio/image_29b72cbc.png"
+          src="/assets/stema-afahc.svg"
           alt="Stema Academiei Forțelor Aeriene „Henri Coandă”"
-          className="mx-auto h-20 w-auto"
+          className="mx-auto h-28 w-auto"
         />
         <h1 className="mt-6 text-3xl font-semibold tracking-tight">
           Reexaminări

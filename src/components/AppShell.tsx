@@ -39,9 +39,9 @@ export function AppShell({
         <div className="mx-auto flex h-14 max-w-2xl items-center gap-5 px-5">
           <Link to={homeHref} className="flex items-center gap-2.5 font-semibold">
             <img
-              src="/assets/aistudio/image_29b72cbc.png"
+              src="/assets/stema-afahc.svg"
               alt=""
-              className="crest h-8 w-auto"
+              className="h-9 w-auto"
             />
             Reexaminări
           </Link>
@@ -51,9 +51,9 @@ export function AppShell({
                 key={item.href}
                 to={item.href}
                 aria-current={item.active ? 'page' : undefined}
-                className={`rounded-lg px-3 py-2 text-base ${
+                className={`rounded-full px-4 py-2 text-base ${
                   item.active
-                    ? 'bg-slate-100 font-medium text-brand'
+                    ? 'bg-tint font-medium text-brand'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -105,14 +105,18 @@ export function AppShell({
               key={href}
               to={href}
               aria-current={active ? 'page' : undefined}
-              className={`relative flex min-h-16 flex-1 flex-col items-center justify-center gap-1 text-xs ${
+              className={`relative flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 text-xs ${
                 active ? 'font-semibold text-brand' : 'text-slate-500'
               }`}
             >
-              <Icon className="h-6 w-6" aria-hidden="true" />
+              <span
+                className={`rounded-full px-5 py-1 ${active ? 'bg-tint' : ''}`}
+              >
+                <Icon className="h-6 w-6" aria-hidden="true" />
+              </span>
               {label}
               {count ? (
-                <span className="absolute left-1/2 top-1.5 ml-2 min-w-5 rounded-full bg-brand px-1.5 text-center text-xs font-semibold leading-5 text-on-brand tabular-nums">
+                <span className="absolute left-1/2 top-1 ml-2 min-w-5 rounded-full bg-brand px-1.5 text-center text-xs font-semibold leading-5 text-on-brand tabular-nums">
                   {count}
                 </span>
               ) : null}

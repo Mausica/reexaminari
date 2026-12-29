@@ -18,7 +18,7 @@ type Variant = 'primary' | 'secondary' | 'danger' | 'quiet';
 const VARIANTS: Record<Variant, string> = {
   primary: 'bg-brand text-on-brand hover:bg-brand-dark',
   secondary:
-    'bg-surface text-slate-900 border border-slate-300 hover:bg-slate-50',
+    'bg-raised text-slate-900 border border-slate-300 hover:bg-slate-50',
   danger: 'bg-red-700 text-on-brand hover:bg-red-800',
   quiet: 'text-brand hover:bg-slate-100',
 };
@@ -40,13 +40,13 @@ export function Button({
 
 /** A quiet card that groups rows of the same kind. */
 export const listClass =
-  'divide-y divide-slate-200 rounded-2xl bg-surface px-4 sm:px-5';
+  'divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-surface px-4 sm:px-5';
 
 /* ---------- Form fields ---------- */
 
 // 16px text: anything smaller makes iPhones zoom in when the field is focused.
 export const inputClass =
-  'w-full min-h-12 rounded-xl border border-slate-300 bg-surface px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400';
+  'w-full min-h-12 rounded-xl border border-slate-300 bg-raised px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400';
 
 export function Field({
   label,

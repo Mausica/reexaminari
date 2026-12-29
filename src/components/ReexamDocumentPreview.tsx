@@ -56,7 +56,7 @@ export function ReexamDocumentPreview({
           <p className="text-[10px] font-bold">MINISTERUL APĂRĂRII NAȚIONALE</p>
           <div className="flex justify-center py-1">
             <img
-              src="/assets/aistudio/image_29b72cbc.png"
+              src="/assets/stema-afahc.svg"
               alt="Stema Academiei Forțelor Aeriene „Henri Coandă”"
               className="h-12 w-auto object-contain"
             />

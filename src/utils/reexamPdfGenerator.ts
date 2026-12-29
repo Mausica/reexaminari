@@ -1,5 +1,11 @@
 import fontkit from '@pdf-lib/fontkit';
-import { PDFDocument, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
+import {
+  PDFDocument,
+  rgb,
+  type PDFFont,
+  type PDFPage,
+  type RGB,
+} from 'pdf-lib';
 import {
   documentDiscipline,
   documentFootnote,
@@ -14,8 +20,16 @@ interface FontBundle {
   serifBold: ArrayBuffer;
 }
 
+interface CrestShape {
+  path: string;
+  color: RGB;
+}
+
+/** The viewBox of the crest file. */
+const CREST = { width: 595.68, height: 693.36 };
+
 let cachedFonts: FontBundle | null = null;
-let cachedCrestPng: ArrayBuffer | null = null;
+let cachedCrest: CrestShape[] | null = null;
 
 async function loadFonts(): Promise<FontBundle> {
   if (cachedFonts) return cachedFonts;
@@ -32,16 +46,24 @@ async function loadFonts(): Promise<FontBundle> {
   return cachedFonts;
 }
 
-async function loadCrestPng(): Promise<ArrayBuffer | null> {
-  if (cachedCrestPng) return cachedCrestPng;
+/** The crest as shapes, so it stays sharp in the PDF at any size. */
+async function loadCrest(): Promise<CrestShape[]> {
+  if (cachedCrest) return cachedCrest;
   try {
-    const res = await fetch('/assets/aistudio/image_29b72cbc.png');
-    if (!res.ok) return null;
-    const bytes = await res.arrayBuffer();
-    cachedCrestPng = bytes;
-    return bytes;
+    const res = await fetch('/assets/stema-afahc.svg');
+    if (!res.ok) return [];
+    const svg = await res.text();
+    cachedCrest = [...svg.matchAll(/fill="#(\w{6})" d="([^"]+)"/g)].map(
+      ([, hex, path]) => {
+        const [r, g, b] = [0, 2, 4].map(
+          (i) => parseInt(hex.slice(i, i + 2), 16) / 255
+        );
+        return { path, color: rgb(r, g, b) };
+      }
+    );
+    return cachedCrest;
   } catch {
-    return null;
+    return [];
   }
 }
 
@@ -131,21 +153,19 @@ export async function generateReexamPdfBytes(
     ink
   );
 
-  const crestBytes = await loadCrestPng();
-  if (crestBytes) {
-    try {
-      const img = await doc.embedPng(crestBytes);
-      const scaled = img.scaleToFit(42, 48);
-      page.drawImage(img, {
-        x: leftCx - scaled.width / 2,
-        y: y - scaled.height - 5,
-        width: scaled.width,
-        height: scaled.height,
+  const crest = await loadCrest();
+  if (crest.length > 0) {
+    const height = 44;
+    const scale = height / CREST.height;
+    for (const { path, color } of crest) {
+      page.drawSvgPath(path, {
+        x: leftCx - (CREST.width * scale) / 2,
+        y: y - 7,
+        scale,
+        color,
       });
-      y -= scaled.height + 15;
-    } catch {
-      y -= 14;
     }
+    y -= height + 19;
   } else {
     y -= 14;
   }
@@ -310,6 +330,13 @@ export async function generateReexamPdfBytes(
       color: muted,
     });
   });
+
+  const pages = doc.getPages();
+  if (pages.length > 1) {
+    pages.forEach((p, i) => {
+      drawCenteredAt(p, `${i + 1} din ${pages.length}`, pageWidth / 2, 22, serifRegular, 9, muted);
+    });
+  }
 
   return doc.save();
 }

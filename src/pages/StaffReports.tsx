@@ -238,7 +238,7 @@ function ReportRow({
         <span className="mt-0.5 block break-words text-sm text-slate-600">
           {report.disciplines.map((d) => d.disciplineName).join(', ')}
         </span>
-        <span className="mt-1.5 flex flex-wrap items-center gap-x-4 text-sm text-slate-500">
+        <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
           <ReexamStatus status={report.status} />
           <span
             className={`tabular-nums ${late ? 'font-medium text-amber-800' : ''}`}
@@ -296,7 +296,7 @@ function StaffReport({
       <p className="mt-1 text-base text-slate-600">
         Anul {report.studyYear}, {report.specialization}
       </p>
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600">
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600">
         <ReexamStatus status={report.status} />
         {isOpen && (
           <span
@@ -368,7 +368,7 @@ function StaffReport({
         </section>
       )}
 
-      <div className="mt-6 rounded-2xl bg-surface px-4 sm:px-5">
+      <div className="mt-6 rounded-2xl border border-slate-200 bg-surface px-4 sm:px-5">
         <Disclosure title="Istoric">
           <p className="mb-4 break-words text-sm text-slate-600">
             {report.studentEmail}
