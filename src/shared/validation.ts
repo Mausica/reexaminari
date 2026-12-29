@@ -70,7 +70,7 @@ export function classifyInstitutionalEmail(emailRaw: string): {
     valid: false,
     normalizedEmail: email,
     error:
-      'Acces permis doar cu contul de secretariat de test (vitanescumarciantel@gmail.com), contul Decanului sau un email instituțional de student cu „.std”.',
+      'Acest cont nu are acces. Folosiți contul instituțional @afahc.ro; pentru studenți, adresa care conține „.std”.',
   };
 }
 

@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { CheckCircle2, Search, ShieldAlert } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
+import { Button, Field, inputClass, Notice, Page } from '../components/ui.tsx';
+import { friendlyError } from '../lib/errors.ts';
 import { verifyPublicCodeDoc } from '../lib/firestoreService.ts';
 import { formatRomanianDate } from '../shared/templateEngine.ts';
 import type { VerificationResult } from '../shared/types.ts';
@@ -21,14 +23,9 @@ export function VerifyPage({ initialCode = '' }: VerifyPageProps) {
     setError(null);
     setResult(null);
     try {
-      const data = await verifyPublicCodeDoc(trimmed);
-      setResult(data);
+      setResult(await verifyPublicCodeDoc(trimmed));
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Codul de verificare nu a fost găsit.'
-      );
+      setError(friendlyError(err, 'Codul nu a putut fi verificat.'));
     } finally {
       setLoading(false);
     }
@@ -46,86 +43,66 @@ export function VerifyPage({ initialCode = '' }: VerifyPageProps) {
     void runVerification(codeInput);
   };
 
-  return (
-    <main className="max-w-2xl mx-auto px-4 sm:px-6 py-12 space-y-6">
-      <div className="space-y-1.5">
-        <h1 className="text-xl font-bold text-slate-900">
-          Verificare adeverință
-        </h1>
-        <p className="text-sm text-slate-600">
-          Introduceți codul tipărit în subsolul documentului.
-        </p>
-      </div>
+  const rows: Array<[string, string]> = result
+    ? [
+        ['Titular', result.studentFullName],
+        [
+          'Număr de înregistrare',
+          `${result.registrationNumber} din ${formatRomanianDate(result.issuedAt)}`,
+        ],
+        ['Program de studiu', `Anul ${result.studyYear}, ${result.specialization}`],
+        ['Tip adeverință', result.certificateLabel],
+      ]
+    : [];
 
-      <form
-        onSubmit={handleSubmit}
-        className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row gap-3"
-      >
-        <div className="relative flex-1">
-          <Search
-            className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"
-            aria-hidden="true"
-          />
+  return (
+    <Page title="Verificare adeverință">
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <Field
+          label="Codul din subsolul documentului"
+          htmlFor="verification-code"
+        >
           <input
-            type="text"
+            id="verification-code"
+            autoCapitalize="characters"
+            autoComplete="off"
+            placeholder="AFAHC-2026-0421-X8K2"
+            className={inputClass}
             value={codeInput}
             onChange={(e) => setCodeInput(e.target.value)}
-            placeholder="Ex: AFAHC-2026-0421-X8K2"
-            className="w-full pl-9 pr-3 py-2.5 text-sm font-mono border border-slate-200 rounded-lg focus:outline-none focus:border-[#1E3A5F]"
           />
-        </div>
-        <button
+        </Field>
+        <Button
           type="submit"
           disabled={loading || !codeInput.trim()}
-          className="px-5 py-2.5 bg-[#1E3A5F] hover:bg-[#152a45] disabled:opacity-60 text-white text-sm font-medium rounded-lg whitespace-nowrap cursor-pointer"
+          className="w-full sm:w-auto"
         >
           {loading ? 'Se verifică...' : 'Verifică'}
-        </button>
+        </Button>
       </form>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-xl p-5 flex items-start gap-3 text-red-900">
-          <ShieldAlert className="w-5 h-5 shrink-0 mt-0.5 text-red-700" aria-hidden="true" />
-          <p className="text-sm">{error}</p>
+        <div className="mt-6">
+          <Notice tone="error">{error}</Notice>
         </div>
       )}
 
       {result && (
-        <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
-          <div className="flex items-center gap-2.5 pb-4 border-b border-slate-100">
-            <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0" aria-hidden="true" />
-            <p className="text-sm font-bold text-emerald-800">
-              Document valid și aprobat oficial
-            </p>
-          </div>
-
-          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-            <div>
-              <dt className="text-xs text-slate-500">Titular</dt>
-              <dd className="font-medium text-slate-900 mt-0.5">
-                {result.studentFullName}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-slate-500">Nr. înregistrare</dt>
-              <dd className="font-semibold text-slate-900 tabular-nums mt-0.5">
-                Nr. {result.registrationNumber} /{' '}
-                {formatRomanianDate(result.issuedAt)}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-slate-500">Program de studiu</dt>
-              <dd className="text-slate-900 mt-0.5">
-                Anul {result.studyYear} · {result.specialization}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-slate-500">Tip adeverință</dt>
-              <dd className="text-slate-900 mt-0.5">{result.certificateLabel}</dd>
-            </div>
+        <section className="mt-8">
+          <p className="flex items-center gap-2 text-lg font-semibold text-emerald-800">
+            <CheckCircle2 className="h-6 w-6 shrink-0" aria-hidden="true" />
+            Document valid
+          </p>
+          <dl className="mt-4 divide-y divide-slate-200 border-y border-slate-200">
+            {rows.map(([label, value]) => (
+              <div key={label} className="py-3">
+                <dt className="text-sm text-slate-500">{label}</dt>
+                <dd className="break-words text-base font-medium">{value}</dd>
+              </div>
+            ))}
           </dl>
-        </div>
+        </section>
       )}
-    </main>
+    </Page>
   );
 }
