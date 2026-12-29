@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Copy, Download, Mail, RefreshCw } from 'lucide-react';
+import { Check, ChevronRight, Copy, Download, Mail, RefreshCw } from 'lucide-react';
 import { ReportDocument } from '../components/DocumentSheet.tsx';
 import { ReexamStatus } from '../components/ReexamStatus.tsx';
 import { ReexamTimeline } from '../components/ReexamTimeline.tsx';
@@ -12,7 +12,9 @@ import {
   EmptyState,
   Field,
   inputClass,
+  listClass,
   Notice,
+  Page,
   Sheet,
   useToast,
 } from '../components/ui.tsx';
@@ -39,10 +41,10 @@ import { REEXAM_MAX_PER_YEAR, REEXAM_STATUS_LABELS } from '../shared/validation.
 type Mode = 'flux' | 'registru';
 
 const STAGES: Array<{ id: 'all' | Status; label: string }> = [
-  { id: 'all', label: 'Toate' },
-  { id: 'la_titular', label: 'Titular' },
-  { id: 'la_sme', label: 'SME' },
-  { id: 'la_decan', label: 'Decan' },
+  { id: 'all', label: 'Toate etapele' },
+  { id: 'la_titular', label: 'La titular' },
+  { id: 'la_sme', label: 'La SME' },
+  { id: 'la_decan', label: 'La decan' },
 ];
 
 function formatDays(n: number): string {
@@ -51,8 +53,9 @@ function formatDays(n: number): string {
 }
 
 /**
- * The work queue ("flux") and the full registry share one screen:
- * phones show either the list or one report, computers show both.
+ * The work queue ("flux") and the full registry share one screen. It shows
+ * either the list or one report, in a single column on every device, so there
+ * is only one thing to look at.
  */
 export function StaffReports({
   mode,
@@ -72,10 +75,6 @@ export function StaffReports({
   const base =
     mode === 'flux' ? '/reexaminare/flux' : '/reexaminare/registru';
   const open = reports.filter((r) => isReexamOpenStatus(r.status));
-  const late = open.filter(
-    (r) => getDaysSinceSubmission(r.createdAt) >= config.slaWarningDays
-  );
-
   const query = search.trim().toLowerCase();
   const list =
     mode === 'flux'
@@ -96,10 +95,29 @@ export function StaffReports({
               ].some((text) => text.toLowerCase().includes(query)))
         );
 
-  const selected = reportId
-    ? reports.find((r) => r.id === reportId)
-    : list[0];
-  const next = list.find((r) => r.id !== selected?.id);
+  const nextId = list.find((r) => r.id !== reportId)?.id;
+
+  if (reportId) {
+    const report = reports.find((r) => r.id === reportId);
+    return (
+      <main className="mx-auto w-full max-w-2xl px-5 py-6 sm:py-10">
+        <BackLink
+          to={base}
+          label={mode === 'flux' ? 'De rezolvat' : 'Registru'}
+        />
+        {report ? (
+          <StaffReport
+            key={report.id}
+            report={report}
+            base={base}
+            nextId={mode === 'flux' ? nextId : undefined}
+          />
+        ) : (
+          <EmptyState>Raportul nu a fost găsit.</EmptyState>
+        )}
+      </main>
+    );
+  }
 
   const exportCsv = () =>
     downloadTextFile(
@@ -109,183 +127,134 @@ export function StaffReports({
     );
 
   return (
-    <main className="mx-auto grid max-w-6xl items-start gap-10 px-5 py-6 lg:grid-cols-[22rem_minmax(0,1fr)] lg:py-10">
-      <section className={reportId ? 'hidden lg:block' : ''}>
-        <div className="mb-4 flex items-center justify-between gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {mode === 'flux' ? 'De rezolvat' : 'Registru'}
-          </h1>
-          <div className="-mr-2 flex">
-            {mode === 'registru' && reports.length > 0 && (
-              <button
-                type="button"
-                onClick={exportCsv}
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-base text-brand hover:bg-slate-100 cursor-pointer"
-              >
-                <Download className="h-5 w-5" aria-hidden="true" />
-                Excel (CSV)
-              </button>
-            )}
-            <button
-              type="button"
-              aria-label="Reîmprospătează"
-              title="Reîmprospătează"
-              disabled={loading}
-              onClick={() => void reload()}
-              className="flex h-11 w-11 items-center justify-center rounded-lg text-brand hover:bg-slate-100 cursor-pointer"
-            >
-              <RefreshCw
-                className={`h-5 w-5 ${loading ? 'animate-spin' : ''}`}
-                aria-hidden="true"
-              />
-            </button>
-          </div>
-        </div>
-
-        {mode === 'flux' ? (
-          <div role="group" aria-label="Etapa" className="mb-4 flex gap-1 rounded-xl bg-slate-100 p-1">
-            {STAGES.map(({ id, label }) => {
-              const count =
-                id === 'all'
-                  ? open.length
-                  : open.filter((r) => r.status === id).length;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={stage === id}
-                  onClick={() => setStage(id)}
-                  className={`min-h-11 flex-1 whitespace-nowrap rounded-lg text-sm cursor-pointer ${
-                    stage === id
-                      ? 'bg-white font-semibold text-slate-900 shadow-sm'
-                      : 'text-slate-600'
-                  }`}
-                >
-                  {label} <span className="tabular-nums">{count}</span>
-                </button>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="mb-4 space-y-3">
-            <input
-              type="search"
-              aria-label="Caută în registru"
-              placeholder="Caută nume, număr, disciplină"
-              className={inputClass}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-            <select
-              aria-label="Status"
-              className={inputClass}
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-            >
-              <option value="all">Toate statusurile</option>
-              {Object.entries(REEXAM_STATUS_LABELS).map(([key, label]) => (
-                <option key={key} value={key}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-
-        {mode === 'flux' && late.length > 0 && (
-          <div className="mb-4">
-            <Notice tone="warning">
-              {late.length === 1
-                ? 'Un raport așteaptă'
-                : `${late.length} rapoarte așteaptă`}{' '}
-              de cel puțin {formatDays(config.slaWarningDays)}. Termenul este de
-              30 de zile.
-            </Notice>
-          </div>
-        )}
-
-        {list.length === 0 ? (
-          <EmptyState>
-            {mode === 'flux'
-              ? 'Nimic de rezolvat aici.'
-              : 'Niciun raport găsit.'}
-          </EmptyState>
-        ) : (
-          <ul className="divide-y divide-slate-200 border-y border-slate-200">
-            {list.map((r) => (
-              <li key={r.id}>
-                <ReportRow
-                  report={r}
-                  to={`${base}/${r.id}`}
-                  current={r.id === selected?.id}
-                  warningDays={config.slaWarningDays}
-                />
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section className={reportId ? 'lg:mt-1.5' : 'hidden lg:mt-1.5 lg:block'}>
-        <BackLink
-          to={base}
-          label={mode === 'flux' ? 'De rezolvat' : 'Registru'}
-          className="lg:hidden"
-        />
-        {selected ? (
-          <StaffReport
-            key={selected.id}
-            report={selected}
-            base={base}
-            nextId={mode === 'flux' ? next?.id : undefined}
+    <Page
+      title={mode === 'flux' ? 'De rezolvat' : 'Registru'}
+      aside={
+        <button
+          type="button"
+          aria-label="Reîmprospătează"
+          title="Reîmprospătează"
+          disabled={loading}
+          onClick={() => void reload()}
+          className="-mr-3 flex h-11 w-11 items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 cursor-pointer"
+        >
+          <RefreshCw
+            className={`h-5 w-5 ${loading ? 'animate-spin' : ''}`}
+            aria-hidden="true"
           />
-        ) : (
-          reportId && <EmptyState>Raportul nu a fost găsit.</EmptyState>
-        )}
-      </section>
-    </main>
+        </button>
+      }
+    >
+      {mode === 'flux' ? (
+        open.length > 0 && (
+          <select
+            aria-label="Etapa"
+            className={`${inputClass} mb-5`}
+            value={stage}
+            onChange={(e) => setStage(e.target.value as 'all' | Status)}
+          >
+            {STAGES.map(({ id, label }) => (
+              <option key={id} value={id}>
+                {label} (
+                {id === 'all'
+                  ? open.length
+                  : open.filter((r) => r.status === id).length}
+                )
+              </option>
+            ))}
+          </select>
+        )
+      ) : (
+        <div className="mb-5 space-y-3">
+          <input
+            type="search"
+            aria-label="Caută în registru"
+            placeholder="Caută nume, număr, disciplină"
+            className={inputClass}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <select
+            aria-label="Status"
+            className={inputClass}
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+          >
+            <option value="all">Toate statusurile</option>
+            {Object.entries(REEXAM_STATUS_LABELS).map(([key, label]) => (
+              <option key={key} value={key}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      {list.length === 0 ? (
+        <EmptyState>
+          {mode === 'flux' ? 'Nimic de rezolvat aici.' : 'Niciun raport găsit.'}
+        </EmptyState>
+      ) : (
+        <ul className={listClass}>
+          {list.map((r) => (
+            <li key={r.id}>
+              <ReportRow
+                report={r}
+                to={`${base}/${r.id}`}
+                warningDays={config.slaWarningDays}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {mode === 'registru' && reports.length > 0 && (
+        <Button variant="quiet" className="mt-4 -ml-5" onClick={exportCsv}>
+          <Download className="h-5 w-5" aria-hidden="true" />
+          Descarcă registrul (Excel, CSV)
+        </Button>
+      )}
+    </Page>
   );
 }
 
 function ReportRow({
   report,
   to,
-  current,
   warningDays,
 }: {
   report: ReexaminationReport;
   to: string;
-  current: boolean;
   warningDays: number;
 }) {
   const days = getDaysSinceSubmission(report.createdAt);
   const late = isReexamOpenStatus(report.status) && days >= warningDays;
   return (
-    <Link
-      to={to}
-      aria-current={current ? 'true' : undefined}
-      className={`block py-4 lg:-mx-3 lg:rounded-lg lg:px-3 lg:hover:bg-slate-50 ${
-        current ? 'lg:bg-slate-100 lg:hover:bg-slate-100' : ''
-      }`}
-    >
-      <span className="block break-words text-base font-medium">
-        {report.studentFullName}
-      </span>
-      <span className="mt-0.5 block break-words text-sm text-slate-600">
-        {report.disciplines.map((d) => d.disciplineName).join(', ')}
-      </span>
-      <span className="mt-1.5 flex flex-wrap items-center justify-between gap-x-4 text-sm text-slate-500">
-        <ReexamStatus status={report.status} />
-        <span
-          className={`tabular-nums ${late ? 'font-medium text-amber-800' : ''}`}
-        >
-          {late
-            ? `așteaptă de ${formatDays(days)}`
-            : report.registrationNumber
-              ? `Nr. ${report.registrationNumber}`
-              : formatRomanianDate(report.createdAt)}
+    <Link to={to} className="flex items-center gap-3 py-4">
+      <span className="min-w-0 flex-1">
+        <span className="block break-words text-base font-medium">
+          {report.studentFullName}
+        </span>
+        <span className="mt-0.5 block break-words text-sm text-slate-600">
+          {report.disciplines.map((d) => d.disciplineName).join(', ')}
+        </span>
+        <span className="mt-1.5 flex flex-wrap items-center gap-x-4 text-sm text-slate-500">
+          <ReexamStatus status={report.status} />
+          <span
+            className={`tabular-nums ${late ? 'font-medium text-amber-800' : ''}`}
+          >
+            {late
+              ? `așteaptă de ${formatDays(days)}`
+              : report.registrationNumber
+                ? `Nr. ${report.registrationNumber}`
+                : formatRomanianDate(report.createdAt)}
+          </span>
         </span>
       </span>
+      <ChevronRight
+        className="h-5 w-5 shrink-0 text-slate-400"
+        aria-hidden="true"
+      />
     </Link>
   );
 }
@@ -321,20 +290,14 @@ function StaffReport({
 
   return (
     <article>
-      <h2 className="break-words text-2xl font-semibold tracking-tight">
+      <h1 className="break-words text-2xl font-semibold tracking-tight">
         {report.studentFullName}
-      </h2>
+      </h1>
       <p className="mt-1 text-base text-slate-600">
         Anul {report.studyYear}, {report.specialization}
       </p>
-      <p className="break-words text-base text-slate-600">
-        {report.studentEmail}
-      </p>
-      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-slate-600">
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600">
         <ReexamStatus status={report.status} />
-        {report.registrationNumber && (
-          <span className="tabular-nums">Nr. {report.registrationNumber}</span>
-        )}
         {isOpen && (
           <span
             className={`tabular-nums ${
@@ -350,12 +313,8 @@ function StaffReport({
         )}
       </div>
 
-      <section className="mt-7">
-        <h3 className="mb-1 text-lg font-semibold">Discipline</h3>
-        <p className="mb-3 text-sm text-slate-600">
-          {report.targetSession}. Folosite înainte:{' '}
-          {report.yearlyCountAtSubmission} din {REEXAM_MAX_PER_YEAR} pe an.
-        </p>
+      <section className="mt-6">
+        <h2 className="sr-only">Discipline</h2>
         <DisciplineList
           disciplines={report.disciplines}
           examDateMeaning={report.examDateMeaning}
@@ -386,29 +345,52 @@ function StaffReport({
             );
           }}
         />
+        <p className="mt-3 text-sm text-slate-600">
+          {report.targetSession}
+          {report.registrationNumber && `, nr. ${report.registrationNumber}`}.
+          Înainte de acest raport: {report.yearlyCountAtSubmission} din{' '}
+          {REEXAM_MAX_PER_YEAR} reexaminări folosite.
+        </p>
         {report.studentNotes && (
-          <p className="mt-3 break-words text-base text-slate-600">
+          <p className="mt-3 break-words text-base text-slate-700">
             Observația studentului: {report.studentNotes}
           </p>
         )}
       </section>
 
-      <section className="mt-8">
-        <h3 className="mb-4 text-lg font-semibold">Unde se află</h3>
-        <ReexamTimeline report={report} />
-      </section>
+      {/* Right after a decision the next person has to be told. */}
+      {justDecided && (
+        <section className="mt-8">
+          <h2 className="text-lg font-semibold">
+            {NOTIFY_TITLE[report.status]}
+          </h2>
+          <NotifyActions report={report} />
+        </section>
+      )}
 
-      <NotifySection report={report} />
-
-      <div className="mb-3 mt-6">
-        <PdfButton report={report} />
+      <div className="mt-6 rounded-2xl bg-surface px-4 sm:px-5">
+        <Disclosure title="Istoric">
+          <p className="mb-4 break-words text-sm text-slate-600">
+            {report.studentEmail}
+          </p>
+          <ReexamTimeline report={report} />
+        </Disclosure>
+        <Disclosure title="Document">
+          <div className="mb-3">
+            <PdfButton report={report} />
+          </div>
+          <ReportDocument report={report} />
+        </Disclosure>
+        {/* The dean needs no message to themselves. */}
+        {!justDecided && !(user?.role === 'dean' && report.status === 'la_decan') && (
+          <Disclosure title={NOTIFY_TITLE[report.status]}>
+            <NotifyActions report={report} />
+          </Disclosure>
+        )}
       </div>
-      <Disclosure title="Vezi documentul">
-        <ReportDocument report={report} />
-      </Disclosure>
 
       {singleDecision && (
-        <div className="sticky bottom-0 -mx-5 mt-6 border-t border-slate-200 bg-white px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:mx-0 lg:px-0">
+        <div className="sticky bottom-0 -mx-5 mt-6 bg-canvas px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
           <DecisionButtons
             approveLabel={
               report.status === 'la_sme' ? 'Avizează (SME)' : 'Aprobă'
@@ -636,7 +618,7 @@ const NOTIFY_TITLE: Record<Status, string> = {
   respins_automat: 'Anunță studentul',
 };
 
-function NotifySection({ report }: { report: ReexaminationReport }) {
+function NotifyActions({ report }: { report: ReexaminationReport }) {
   const { config } = useReexamData();
   const toast = useToast();
   const [copied, setCopied] = useState(false);
@@ -655,9 +637,8 @@ function NotifySection({ report }: { report: ReexaminationReport }) {
   };
 
   return (
-    <section className="mt-8">
-      <h3 className="text-lg font-semibold">{NOTIFY_TITLE[report.status]}</h3>
-      <p className="mt-1 break-words text-sm text-slate-600">
+    <div>
+      <p className="break-words text-sm text-slate-600">
         {draft.to
           ? `Mesaj pregătit pentru ${draft.to}`
           : 'Raportul nu are adresa de email a titularului.'}
@@ -681,6 +662,6 @@ function NotifySection({ report }: { report: ReexaminationReport }) {
           {copied ? 'Copiat' : 'Copiază textul'}
         </Button>
       </div>
-    </section>
+    </div>
   );
 }

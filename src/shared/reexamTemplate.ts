@@ -149,22 +149,21 @@ export function buildPowerAutomateHtmlTemplate(options?: {
   <meta charset="UTF-8" />
   <title>Raport reexaminare - Anexa nr. 1</title>
   <style>
-    body { font-family: "Times New Roman", Georgia, serif; font-size: 11.5pt; color: #0f172a; margin: 28px 36px; line-height: 1.5; }
-    .header-left { width: 290px; text-align: center; font-weight: bold; font-size: 9.5pt; margin-bottom: 24px; }
+    body { font-family: "Times New Roman", serif; font-size: 12pt; color: #12171f; margin: 40px 60px; line-height: 1.5; }
+    .header-left { width: 290px; text-align: center; font-weight: bold; font-size: 9.5pt; margin-bottom: 36px; }
     .header-left .romania { letter-spacing: 3px; font-size: 10pt; }
-    .annex { text-align: right; font-size: 9.5pt; font-weight: bold; margin-bottom: 8px; }
-    .title { text-align: center; font-size: 14pt; font-weight: bold; letter-spacing: 4px; margin: 18px 0 18px; }
-    .body-text { text-align: justify; text-indent: 28px; margin-bottom: 12px; }
-    table { width: 100%; border-collapse: collapse; margin: 14px 0 18px; font-size: 9.5pt; }
-    th, td { border: 1px solid #94a3b8; padding: 6px 8px; text-align: left; vertical-align: top; }
-    th { background-color: #f1f5f9; font-weight: bold; font-family: Arial, sans-serif; font-size: 8.5pt; }
-    .decl { font-size: 9pt; border: 1px solid #cbd5e1; background: #f8fafc; padding: 8px 10px; margin: 12px 0; }
-    .circuit-title { font-family: Arial, sans-serif; font-size: 9.5pt; font-weight: bold; color: #1e3a5f; margin-top: 22px; margin-bottom: 6px; border-bottom: 1.5px solid #1e3a5f; padding-bottom: 3px; }
-    .footnote { font-size: 8pt; color: #475569; margin-top: 12px; font-family: Arial, sans-serif; }
+    .annex { text-align: right; font-size: 10pt; }
+    .title { text-align: center; font-size: 15pt; font-weight: bold; margin: 0 0 24px; }
+    .body-text { text-indent: 28px; margin: 0 0 12px; }
+    table { width: 100%; border-collapse: collapse; margin: 6px 0 20px; font-size: 10.5pt; }
+    th, td { border-top: 1px solid #ccd1d9; padding: 6px 8px 6px 0; text-align: left; vertical-align: top; }
+    th { border-top: 0; font-weight: normal; color: #616975; font-size: 9.5pt; }
+    .circuit-title { font-weight: bold; font-size: 11pt; margin-top: 24px; }
+    .footnote { font-size: 8.5pt; color: #616975; margin-top: 28px; }
   </style>
 </head>
 <body>
-  <div class="annex">Anexa nr. 1 (art. 40 din Regulament)</div>
+  <div class="annex">Anexa nr. 1</div>
   <div class="header-left">
     <div class="romania">ROMÂNIA</div>
     <div>MINISTERUL APĂRĂRII NAȚIONALE</div>
@@ -177,11 +176,9 @@ export function buildPowerAutomateHtmlTemplate(options?: {
   <div class="title">RAPORT</div>
 
   <p class="body-text">
-    Subsemnatul(a) <strong>{{NumeStudent}}</strong>,
-    student(ă) înmatriculat(ă) în anul <strong>{{AnStudiu}}</strong>, specializarea
-    <strong>„{{Specializare}}”</strong>, anul universitar <strong>{{AnUniversitar}}</strong>,
-    solicit respectuos aprobarea reexaminării în vederea măririi notei în cadrul sesiunii
-    <strong>{{Sesiune}}</strong>, pentru următoarele discipline:
+    Subsemnatul(a) {{NumeStudent}}, student(ă) înmatriculat(ă) în anul {{AnStudiu}}, specializarea
+    „{{Specializare}}”, anul universitar {{AnUniversitar}}, solicit aprobarea reexaminării în vederea
+    măririi notei în cadrul sesiunii {{Sesiune}}, pentru:
   </p>
 
   <table>
@@ -200,15 +197,13 @@ export function buildPowerAutomateHtmlTemplate(options?: {
     </tbody>
   </table>
 
-  <div class="decl">
-    <strong>Declarație de asumare a semnăturii electronice:</strong> {{DeclaratieStudent}}
-  </div>
+  <p class="body-text">{{DeclaratieStudent}}</p>
 
   <p class="body-text" style="text-indent:0;">
-    <strong>Rezoluție finală:</strong> {{RezolutieFinala}}
+    Rezoluție finală: {{RezolutieFinala}}
   </p>
 
-  <div class="circuit-title">CIRCUITUL ELECTRONIC AL DOCUMENTULUI</div>
+  <div class="circuit-title">Circuitul electronic al documentului</div>
   <table>
     <thead>
       <tr>
@@ -226,8 +221,7 @@ export function buildPowerAutomateHtmlTemplate(options?: {
   </table>
 
   <div class="footnote">
-    Temei normativ intern: ${escapeHtml(resolutionRef)}. Document generat electronic prin contul de serviciu ${escapeHtml(serviceEmail)}, fără semnătură olografă scanată;
-    dovada autenticității o constituie contul instituțional @afahc.ro (MFA), jurnalul de audit și biblioteca SharePoint cu etichetă de retenție.
+    Art. 40 din Regulament. ${escapeHtml(resolutionRef)}. Document emis electronic prin contul ${escapeHtml(serviceEmail)}, fără semnătură olografă.
   </div>
 </body>
 </html>`;

@@ -16,10 +16,10 @@ import { Link, useRouter } from '../lib/router.tsx';
 type Variant = 'primary' | 'secondary' | 'danger' | 'quiet';
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-brand text-white hover:bg-brand-dark',
+  primary: 'bg-brand text-on-brand hover:bg-brand-dark',
   secondary:
-    'bg-white text-slate-900 border border-slate-300 hover:bg-slate-50',
-  danger: 'bg-red-700 text-white hover:bg-red-800',
+    'bg-surface text-slate-900 border border-slate-300 hover:bg-slate-50',
+  danger: 'bg-red-700 text-on-brand hover:bg-red-800',
   quiet: 'text-brand hover:bg-slate-100',
 };
 
@@ -38,11 +38,15 @@ export function Button({
   );
 }
 
+/** A quiet card that groups rows of the same kind. */
+export const listClass =
+  'divide-y divide-slate-200 rounded-2xl bg-surface px-4 sm:px-5';
+
 /* ---------- Form fields ---------- */
 
 // 16px text: anything smaller makes iPhones zoom in when the field is focused.
 export const inputClass =
-  'w-full min-h-12 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400';
+  'w-full min-h-12 rounded-xl border border-slate-300 bg-surface px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400';
 
 export function Field({
   label,
@@ -156,7 +160,7 @@ export function Disclosure({
   const [open, setOpen] = useState(false);
   return (
     <details
-      className="group border-b border-slate-200"
+      className="group border-b border-slate-200 last:border-b-0"
       onToggle={(e) => setOpen(e.currentTarget.open)}
     >
       <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 text-base font-medium">
@@ -236,7 +240,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toast && (
           <p
             key={toast.id}
-            className="max-w-md rounded-xl bg-slate-900 px-4 py-3 text-base text-white shadow-lg"
+            className="max-w-md rounded-xl bg-[#1f2937] px-4 py-3 text-base text-white shadow-lg"
           >
             {toast.message}
           </p>

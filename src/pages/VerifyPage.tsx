@@ -93,7 +93,7 @@ export function VerifyPage({ initialCode = '' }: VerifyPageProps) {
             <CheckCircle2 className="h-6 w-6 shrink-0" aria-hidden="true" />
             Document valid
           </p>
-          <dl className="mt-4 divide-y divide-slate-200 border-y border-slate-200">
+          <dl className="mt-4 divide-y divide-slate-200 rounded-2xl bg-surface px-4 sm:px-5">
             {rows.map(([label, value]) => (
               <div key={label} className="py-3">
                 <dt className="text-sm text-slate-500">{label}</dt>

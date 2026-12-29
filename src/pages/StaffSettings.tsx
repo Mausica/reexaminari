@@ -79,7 +79,7 @@ function Menu() {
   const done = checkScenarios(reports).filter((s) => s.done).length;
   return (
     <Page title="Setări">
-      <div className="divide-y divide-slate-200 border-y border-slate-200">
+      <div className="divide-y divide-slate-200 rounded-2xl bg-surface px-4 sm:px-5">
         <RowLink
           to={`${BASE}/discipline`}
           title="Discipline"
@@ -504,7 +504,7 @@ function Testing() {
         <p className="mb-3 mt-1 text-sm text-slate-600">
           Se bifează singure, din rapoartele aflate în registru.
         </p>
-        <ul className="divide-y divide-slate-200 border-y border-slate-200">
+        <ul className="divide-y divide-slate-200 rounded-2xl bg-surface px-4 sm:px-5">
           {scenarios.map((s) => (
             <li key={s.id} className="flex items-start gap-3 py-3">
               {s.done ? (
@@ -549,7 +549,7 @@ function Testing() {
         <p className="mb-3 mt-1 text-sm text-slate-600">
           Bifele se păstrează doar pe acest dispozitiv.
         </p>
-        <ul className="divide-y divide-slate-200 border-y border-slate-200">
+        <ul className="divide-y divide-slate-200 rounded-2xl bg-surface px-4 sm:px-5">
           {READINESS_ITEMS.map((item) => (
             <li key={item.id}>
               <label className="flex cursor-pointer items-start gap-3 py-3">
@@ -591,7 +591,7 @@ function Pilot() {
 
   return (
     <Page title="Despre pilot" back={BACK}>
-      <dl className="divide-y divide-slate-200 border-y border-slate-200">
+      <dl className="divide-y divide-slate-200 rounded-2xl bg-surface px-4 sm:px-5">
         {stats.map(([label, value]) => (
           <div key={label} className="flex items-baseline justify-between gap-4 py-3">
             <dt className="text-base text-slate-600">{label}</dt>

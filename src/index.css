@@ -3,17 +3,66 @@
 @theme {
   --font-sans: "DM Sans", system-ui, sans-serif;
   --font-display: var(--font-sans);
-  --font-serif: "Source Serif 4", Georgia, serif;
+  --font-serif: "Liberation Serif", "Times New Roman", serif;
   --font-mono: ui-monospace, "Cascadia Mono", Menlo, monospace;
   --color-brand: #1e3a5f;
   --color-brand-dark: #152a45;
+  --color-on-brand: #ffffff;
+  /* Soft page, slightly lighter cards, no pure black on pure white */
+  --color-canvas: #eff1f4;
+  --color-surface: #fbfcfd;
+  --color-slate-500: #566275;
+  --color-slate-900: #222b38;
+}
+
+/* The font of the official document, the same as in the PDF */
+@font-face {
+  font-family: "Liberation Serif";
+  src: url("/fonts/LiberationSerif-Regular.ttf");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liberation Serif";
+  src: url("/fonts/LiberationSerif-Bold.ttf");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* The same names with evening values, so pages need no dark variants. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #14181f;
+  --color-surface: #1c222b;
+  --color-brand: #9dbde6;
+  --color-brand-dark: #b4cdee;
+  --color-on-brand: #14202f;
+  --color-slate-50: #222934;
+  --color-slate-100: #28303c;
+  --color-slate-200: #2f3845;
+  --color-slate-300: #465163;
+  --color-slate-400: #7d899b;
+  --color-slate-500: #98a3b4;
+  --color-slate-600: #adb7c5;
+  --color-slate-700: #c0c8d3;
+  --color-slate-900: #dce1e8;
+  --color-red-50: #3a2226;
+  --color-red-700: #eda1a1;
+  --color-red-800: #f3b5b5;
+  --color-red-900: #f3c4c4;
+  --color-amber-50: #352c1b;
+  --color-amber-800: #e3bd7a;
+  --color-amber-900: #e3bd7a;
+  --color-amber-950: #ecd3a4;
+  --color-emerald-700: #83cfa9;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    color: #0f172a;
-    background-color: #ffffff;
+    color: var(--color-slate-900);
+    background-color: var(--color-canvas);
     -webkit-text-size-adjust: 100%;
   }
 
@@ -43,6 +92,18 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The crest file has a white background */
+.crest {
+  mix-blend-mode: multiply;
+}
+
+[data-theme="dark"] .crest {
+  mix-blend-mode: normal;
+  padding: 2px;
+  background: #ffffff;
+  border-radius: 6px;
+}
+
 /* Bottom sheet on phones, centred dialog from 640px up */
 .sheet {
   width: 100%;
@@ -51,7 +112,8 @@
   margin: auto 0 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: #ffffff;
+  color: inherit;
+  background: var(--color-surface);
   border-radius: 1.25rem 1.25rem 0 0;
 }
 
@@ -68,6 +130,10 @@
 }
 
 @media print {
+  html,
+  body {
+    background: #ffffff !important;
+  }
   body * {
     visibility: hidden;
   }

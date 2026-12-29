@@ -113,8 +113,8 @@ function buildSteps(report: ReexaminationReport): Step[] {
 const MARKER: Record<StepState, string> = {
   done: 'bg-emerald-600 text-white',
   rejected: 'bg-red-600 text-white',
-  current: 'border-2 border-brand bg-white',
-  pending: 'border-2 border-slate-300 bg-white',
+  current: 'border-2 border-brand bg-surface',
+  pending: 'border-2 border-slate-300 bg-surface',
 };
 
 const STATE_TEXT: Record<StepState, string> = {
@@ -148,22 +148,20 @@ export function ReexamTimeline({ report }: { report: ReexaminationReport }) {
             <span className="sr-only">{STATE_TEXT[step.state]}</span>
           </span>
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-              <p
-                className={`text-base ${
-                  step.state === 'pending'
-                    ? 'text-slate-500'
-                    : 'font-medium text-slate-900'
-                }`}
-              >
-                {step.label}
-              </p>
-              {step.meta && (
-                <p className="text-sm tabular-nums text-slate-500">{step.meta}</p>
-              )}
-            </div>
+            <p
+              className={`text-base ${
+                step.state === 'pending'
+                  ? 'text-slate-500'
+                  : 'font-medium text-slate-900'
+              }`}
+            >
+              {step.label}
+            </p>
             {step.detail && (
               <p className="text-sm text-slate-600">{step.detail}</p>
+            )}
+            {step.meta && (
+              <p className="text-sm tabular-nums text-slate-500">{step.meta}</p>
             )}
             {step.comment && (
               <p className="mt-1 break-words text-sm text-slate-600">

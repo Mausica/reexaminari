@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import type { LucideIcon } from 'lucide-react';
+import { Moon, Sun, type LucideIcon } from 'lucide-react';
 import { Link } from '../lib/router.tsx';
+import { useTheme } from '../lib/theme.ts';
 
 export interface NavItem {
   label: string;
@@ -29,16 +30,18 @@ export function AppShell({
   children: ReactNode;
 }) {
   const showTabs = navItems.length > 0 && !focused;
+  const { theme, toggle } = useTheme();
+  const themeLabel = theme === 'dark' ? 'Mod luminos' : 'Mod întunecat';
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-8 px-5">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-surface">
+        <div className="mx-auto flex h-14 max-w-2xl items-center gap-5 px-5">
           <Link to={homeHref} className="flex items-center gap-2.5 font-semibold">
             <img
               src="/assets/aistudio/image_29b72cbc.png"
               alt=""
-              className="h-8 w-auto"
+              className="crest h-8 w-auto"
             />
             Reexaminări
           </Link>
@@ -63,11 +66,24 @@ export function AppShell({
               </Link>
             ))}
           </nav>
+          <button
+            type="button"
+            onClick={toggle}
+            aria-label={themeLabel}
+            title={themeLabel}
+            className="-mr-3 ml-auto flex h-11 w-11 items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer"
+          >
+            {theme === 'dark' ? (
+              <Sun className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Moon className="h-5 w-5" aria-hidden="true" />
+            )}
+          </button>
           {onLogout && (
             <button
               type="button"
               onClick={onLogout}
-              className="-mr-2 ml-auto min-h-11 px-2 text-base text-slate-600 hover:text-slate-900 cursor-pointer"
+              className="-mr-2 min-h-11 px-2 text-base text-slate-600 hover:text-slate-900 cursor-pointer"
             >
               Ieșire
             </button>
@@ -82,7 +98,7 @@ export function AppShell({
       {showTabs && (
         <nav
           aria-label="Navigare"
-          className="fixed inset-x-0 bottom-0 z-30 flex border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+          className="fixed inset-x-0 bottom-0 z-30 flex border-t border-slate-200 bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
         >
           {navItems.map(({ href, label, Icon, active, count }) => (
             <Link
@@ -96,7 +112,7 @@ export function AppShell({
               <Icon className="h-6 w-6" aria-hidden="true" />
               {label}
               {count ? (
-                <span className="absolute left-1/2 top-1.5 ml-2 min-w-5 rounded-full bg-brand px-1.5 text-center text-xs font-semibold leading-5 text-white tabular-nums">
+                <span className="absolute left-1/2 top-1.5 ml-2 min-w-5 rounded-full bg-brand px-1.5 text-center text-xs font-semibold leading-5 text-on-brand tabular-nums">
                   {count}
                 </span>
               ) : null}

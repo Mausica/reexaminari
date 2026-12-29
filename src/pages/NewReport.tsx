@@ -433,7 +433,7 @@ function DisciplineFields({
           {GRADES.map((grade) => (
             <label
               key={grade}
-              className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-slate-300 text-lg tabular-nums has-checked:border-brand has-checked:bg-brand has-checked:font-semibold has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand"
+              className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-slate-300 bg-surface text-lg tabular-nums has-checked:border-brand has-checked:bg-brand has-checked:font-semibold has-checked:text-on-brand has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand"
             >
               <input
                 type="radio"
@@ -594,16 +594,10 @@ export function SignReport({ draft, onDraft }: StepProps) {
         <Disclosure title="Vezi documentul">
           <DocumentSheet
             studentFullName={applicant.fullName}
-            studentEmail={user.email}
             studyYear={applicant.studyYear}
             specialization={applicant.specialization}
             academicYear={config.academicYear}
             targetSession={draft.session}
-            yearlyCountAtSubmission={countUsedReexamQuota(
-              reports,
-              user.id,
-              config.academicYear
-            )}
             disciplines={items}
             councilResolutionNumber={config.councilResolutionNumber}
             examDateMeaning={config.examDateMeaning}
@@ -612,7 +606,7 @@ export function SignReport({ draft, onDraft }: StepProps) {
 
         <OverLimit count={items.length} />
 
-        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-300 p-4">
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-surface p-4">
           <input
             type="checkbox"
             checked={accepted}

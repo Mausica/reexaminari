@@ -1,16 +1,17 @@
 import fontkit from '@pdf-lib/fontkit';
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
-import { formatRomanianDateTime } from '../shared/reexamTemplate.ts';
+import {
+  documentDiscipline,
+  documentFootnote,
+  documentIntro,
+  documentSteps,
+} from '../shared/reexamDocument.ts';
 import { formatRomanianDate } from '../shared/templateEngine.ts';
 import type { ReexaminationReport } from '../shared/types.ts';
-import { REEXAM_STATUS_LABELS } from '../shared/validation.ts';
 
 interface FontBundle {
   serifRegular: ArrayBuffer;
   serifBold: ArrayBuffer;
-  sansRegular: ArrayBuffer;
-  sansBold: ArrayBuffer;
-  monoRegular: ArrayBuffer;
 }
 
 let cachedFonts: FontBundle | null = null;
@@ -23,15 +24,11 @@ async function loadFonts(): Promise<FontBundle> {
     if (!res.ok) throw new Error(`Nu s-a putut încărca fontul: ${url}`);
     return res.arrayBuffer();
   };
-  const [serifRegular, serifBold, sansRegular, sansBold, monoRegular] =
-    await Promise.all([
-      fetchBuf('/fonts/LiberationSerif-Regular.ttf'),
-      fetchBuf('/fonts/LiberationSerif-Bold.ttf'),
-      fetchBuf('/fonts/LiberationSans-Regular.ttf'),
-      fetchBuf('/fonts/LiberationSans-Bold.ttf'),
-      fetchBuf('/fonts/JetBrainsMono-Regular.ttf'),
-    ]);
-  cachedFonts = { serifRegular, serifBold, sansRegular, sansBold, monoRegular };
+  const [serifRegular, serifBold] = await Promise.all([
+    fetchBuf('/fonts/LiberationSerif-Regular.ttf'),
+    fetchBuf('/fonts/LiberationSerif-Bold.ttf'),
+  ]);
+  cachedFonts = { serifRegular, serifBold };
   return cachedFonts;
 }
 
@@ -52,7 +49,8 @@ function wrapText(
   text: string,
   font: PDFFont,
   size: number,
-  maxWidth: number
+  maxWidth: number,
+  firstIndent = 0
 ): string[] {
   const words = text.replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
   if (words.length === 0) return [''];
@@ -60,7 +58,8 @@ function wrapText(
   let line = '';
   for (const word of words) {
     const candidate = line ? `${line} ${word}` : word;
-    if (font.widthOfTextAtSize(candidate, size) <= maxWidth) {
+    const room = lines.length === 0 ? maxWidth - firstIndent : maxWidth;
+    if (font.widthOfTextAtSize(candidate, size) <= room) {
       line = candidate;
     } else {
       if (line) lines.push(line);
@@ -93,33 +92,28 @@ export async function generateReexamPdfBytes(
 
   const serifRegular = await doc.embedFont(fonts.serifRegular);
   const serifBold = await doc.embedFont(fonts.serifBold);
-  const sansRegular = await doc.embedFont(fonts.sansRegular);
-  const sansBold = await doc.embedFont(fonts.sansBold);
-  const monoRegular = await doc.embedFont(fonts.monoRegular);
 
   const ink = rgb(0.07, 0.09, 0.14);
-  const muted = rgb(0.36, 0.42, 0.5);
-  const navy = rgb(0.12, 0.23, 0.37);
-  const borderGray = rgb(0.75, 0.79, 0.85);
-  const headerBg = rgb(0.95, 0.96, 0.98);
-  const pageBgSoft = rgb(0.97, 0.98, 0.99);
+  const muted = rgb(0.38, 0.41, 0.46);
+  const hairline = rgb(0.8, 0.82, 0.85);
 
   const pageWidth = 595.28;
   const pageHeight = 841.89;
   const marginX = 46;
-  const contentWidth = pageWidth - marginX * 2;
+  // The text column, a little inside the letterhead margin.
+  const bodyX = 62;
+  const bodyWidth = pageWidth - bodyX * 2;
+  const bottom = 62;
 
   let page = doc.addPage([pageWidth, pageHeight]);
 
-  // Top-right annex marker
-  const annexLabel = 'Anexa nr. 1 (art. 40 din Regulament)';
-  const annexW = sansBold.widthOfTextAtSize(annexLabel, 8.5);
-  page.drawText(annexLabel, {
-    x: pageWidth - marginX - annexW,
-    y: 804,
-    size: 8.5,
-    font: sansBold,
-    color: muted,
+  const annex = 'Anexa nr. 1';
+  page.drawText(annex, {
+    x: pageWidth - bodyX - serifRegular.widthOfTextAtSize(annex, 10),
+    y: 788,
+    size: 10,
+    font: serifRegular,
+    color: ink,
   });
 
   // Top-left official MApN/AFAHC letterhead
@@ -188,362 +182,131 @@ export async function generateReexamPdfBytes(
   y -= 11;
   drawCenteredAt(page, 'Brașov', leftCx, y, serifBold, 9.2, ink);
 
-  // Title
-  y = Math.min(y - 34, 628);
-  drawCenteredAt(page, 'R A P O R T', pageWidth / 2, y, serifBold, 14.5, navy);
-  y -= 24;
+  /** Draws wrapped text at the current height and moves below it. */
+  const write = (
+    text: string,
+    {
+      x = bodyX,
+      width = bodyWidth,
+      size = 12,
+      leading = 18,
+      font = serifRegular,
+      color = ink,
+      firstIndent = 0,
+    } = {}
+  ) => {
+    const lines = wrapText(text, font, size, width, firstIndent);
+    lines.forEach((line, i) => {
+      if (y < bottom) {
+        page = doc.addPage([pageWidth, pageHeight]);
+        y = 770;
+      }
+      page.drawText(line, {
+        x: i === 0 ? x + firstIndent : x,
+        y,
+        size,
+        font,
+        color,
+      });
+      y -= leading;
+    });
+  };
 
-  // Body paragraph
-  const intro = `Subsemnatul(a) ${report.studentFullName}, student(ă) înmatriculat(ă) în anul ${report.studyYear}, specializarea „${report.specialization}”, anul universitar ${report.academicYear}, solicit aprobarea reexaminării în vederea măririi notei în cadrul sesiunii ${report.targetSession}, pentru următoarele discipline:`;
-  const introLines = wrapText(intro, serifRegular, 10.5, contentWidth - 18);
-  for (let i = 0; i < introLines.length; i += 1) {
-    page.drawText(introLines[i], {
-      x: i === 0 ? marginX + 18 : marginX,
-      y,
-      size: 10.5,
+  y = Math.min(y - 44, 620);
+  drawCenteredAt(page, 'RAPORT', pageWidth / 2, y, serifBold, 15, ink);
+  y -= 34;
+
+  write(documentIntro(report), { firstIndent: 28 });
+  y -= 6;
+
+  report.disciplines.forEach((d, i) => {
+    const top = y;
+    const target = page;
+    write(`${documentDiscipline(d, report.examDateMeaning)}${
+      i === report.disciplines.length - 1 ? '.' : ';'
+    }`, { x: bodyX + 46, width: bodyWidth - 46 });
+    target.drawText(`${i + 1}.`, {
+      x: bodyX + 28,
+      y: top,
+      size: 12,
       font: serifRegular,
       color: ink,
     });
-    y -= 15;
-  }
-
-  y -= 8;
-
-  // Disciplines table
-  const discCols = [26, 178, 128, 66, 44, 61];
-  const discHeaders = [
-    'Nr.',
-    'Disciplina',
-    'Titular',
-    report.examDateMeaning === 'data_dorita' ? 'Data dorită' : 'Data exam.',
-    'Nota',
-    'Aviz',
-  ];
-
-  page.drawRectangle({
-    x: marginX,
-    y: y - 18,
-    width: contentWidth,
-    height: 18,
-    color: headerBg,
-    borderColor: borderGray,
-    borderWidth: 0.6,
+    y -= 3;
   });
+  y -= 7;
 
-  let colX = marginX;
-  for (let i = 0; i < discCols.length; i += 1) {
-    page.drawText(discHeaders[i], {
-      x: colX + 4,
-      y: y - 12.5,
-      size: 7.8,
-      font: sansBold,
-      color: ink,
-    });
-    colX += discCols[i];
+  write(report.studentDeclarationText, { firstIndent: 28 });
+  y -= 16;
+
+  // The electronic trail stands in for the signatures.
+  const cols = { name: bodyX + 66, decision: bodyX + 285 };
+  const nameWidth = cols.decision - cols.name - 10;
+  const steps = documentSteps(report.auditTrail);
+  if (steps.length > 0) {
+    if (y < bottom + 70) {
+      page = doc.addPage([pageWidth, pageHeight]);
+      y = 770;
+    }
+    write('Circuitul electronic al documentului', { font: serifBold, size: 11 });
+    y += 6;
   }
-  y -= 18;
-
-  for (let idx = 0; idx < report.disciplines.length; idx += 1) {
-    const d = report.disciplines[idx];
-    const nameLines = wrapText(d.disciplineName, sansRegular, 8, discCols[1] - 8);
-    const titLines = wrapText(d.titularName, sansRegular, 7.5, discCols[2] - 8);
-    const rowLines = Math.max(nameLines.length, titLines.length, 1);
-    const rowH = Math.max(20, rowLines * 10 + 8);
-
-    page.drawRectangle({
-      x: marginX,
-      y: y - rowH,
-      width: contentWidth,
-      height: rowH,
-      borderColor: borderGray,
-      borderWidth: 0.5,
+  for (const step of steps) {
+    const names = wrapText(step.name, serifRegular, 11, nameWidth);
+    const small = [step.subject, step.proof, step.comment && `„${step.comment}”`]
+      .filter((t): t is string => Boolean(t))
+      .flatMap((t) =>
+        wrapText(t, serifRegular, 9, pageWidth - bodyX - cols.name)
+      );
+    const height = names.length * 14 + small.length * 11.5 + 13;
+    if (y - height < bottom) {
+      page = doc.addPage([pageWidth, pageHeight]);
+      y = 784;
+    }
+    page.drawLine({
+      start: { x: bodyX, y },
+      end: { x: pageWidth - bodyX, y },
+      thickness: 0.5,
+      color: hairline,
     });
-
-    colX = marginX;
-    page.drawText(String(idx + 1), {
-      x: colX + 7,
-      y: y - 13,
-      size: 8,
-      font: sansRegular,
-      color: ink,
+    y -= 15;
+    const row = { y, size: 11, font: serifRegular, color: ink };
+    page.drawText(step.role, { ...row, x: bodyX });
+    page.drawText(step.decision, { ...row, x: cols.decision });
+    page.drawText(step.when, {
+      ...row,
+      x: pageWidth - bodyX - serifRegular.widthOfTextAtSize(step.when, 11),
     });
-    colX += discCols[0];
-
-    nameLines.forEach((ln, li) => {
-      page.drawText(ln, {
-        x: colX + 4,
-        y: y - 12 - li * 10,
-        size: 8,
-        font: sansRegular,
-        color: ink,
-      });
-    });
-    colX += discCols[1];
-
-    titLines.forEach((ln, li) => {
-      page.drawText(ln, {
-        x: colX + 4,
-        y: y - 12 - li * 9.5,
-        size: 7.5,
-        font: sansRegular,
+    for (const line of names) {
+      page.drawText(line, { ...row, x: cols.name, y });
+      y -= 14;
+    }
+    y += 1;
+    for (const line of small) {
+      page.drawText(line, {
+        x: cols.name,
+        y,
+        size: 9,
+        font: serifRegular,
         color: muted,
       });
-    });
-    colX += discCols[2];
+      y -= 11.5;
+    }
+    y += 1;
+  }
 
-    page.drawText(formatRomanianDate(d.examDate), {
-      x: colX + 4,
-      y: y - 13,
-      size: 7.8,
-      font: sansRegular,
-      color: ink,
-    });
-    colX += discCols[3];
-
-    page.drawText(String(d.currentGrade), {
-      x: colX + 14,
-      y: y - 13,
+  // Always at the foot of the last page.
+  wrapText(
+    documentFootnote(report.councilResolutionNumber),
+    serifRegular,
+    8.5,
+    bodyWidth
+  ).forEach((line, i) => {
+    page.drawText(line, {
+      x: bodyX,
+      y: 46 - i * 10.5,
       size: 8.5,
-      font: sansBold,
-      color: ink,
-    });
-    colX += discCols[4];
-
-    const decLabel =
-      d.titularDecision === 'aprobat'
-        ? 'Avizat'
-        : d.titularDecision === 'respins'
-          ? 'Respins'
-          : 'În așteptare';
-    const decColor =
-      d.titularDecision === 'aprobat'
-        ? rgb(0.02, 0.45, 0.25)
-        : d.titularDecision === 'respins'
-          ? rgb(0.7, 0.1, 0.1)
-          : muted;
-    page.drawText(decLabel, {
-      x: colX + 4,
-      y: y - 13,
-      size: 7.6,
-      font: sansBold,
-      color: decColor,
-    });
-
-    y -= rowH;
-  }
-
-  y -= 10;
-
-  // Declaration Box (replaces scanned signature per Dean's specification)
-  const declLines = wrapText(
-    `Declarație semnătură electronică simplă: ${report.studentDeclarationText}`,
-    sansRegular,
-    7.8,
-    contentWidth - 16
-  );
-  const declH = declLines.length * 10.5 + 10;
-  page.drawRectangle({
-    x: marginX,
-    y: y - declH,
-    width: contentWidth,
-    height: declH,
-    color: pageBgSoft,
-    borderColor: borderGray,
-    borderWidth: 0.6,
-  });
-  declLines.forEach((ln, li) => {
-    page.drawText(ln, {
-      x: marginX + 8,
-      y: y - 12 - li * 10.5,
-      size: 7.8,
-      font: sansRegular,
-      color: ink,
-    });
-  });
-  y -= declH + 14;
-
-  // Resolution line
-  const statusText = REEXAM_STATUS_LABELS[report.status] || report.status;
-  page.drawText(`Rezoluție curentă: ${statusText.toUpperCase()}`, {
-    x: marginX,
-    y,
-    size: 9.5,
-    font: sansBold,
-    color: navy,
-  });
-  y -= 20;
-
-  // Electronic Trail Table Header
-  page.drawText('CIRCUITUL ELECTRONIC AL DOCUMENTULUI', {
-    x: marginX,
-    y,
-    size: 9.2,
-    font: sansBold,
-    color: navy,
-  });
-  page.drawLine({
-    start: { x: marginX, y: y - 3 },
-    end: { x: pageWidth - marginX, y: y - 3 },
-    thickness: 1,
-    color: navy,
-  });
-  y -= 12;
-
-  const auditCols = [94, 118, 72, 74, 62, 83];
-  const auditHeaders = [
-    'Etapă',
-    'Nume',
-    'Decizie',
-    'Data și ora',
-    'ID etapă',
-    'Observații',
-  ];
-
-  const drawAuditHeader = (targetPage: PDFPage, topY: number) => {
-    targetPage.drawRectangle({
-      x: marginX,
-      y: topY - 17,
-      width: contentWidth,
-      height: 17,
-      color: headerBg,
-      borderColor: borderGray,
-      borderWidth: 0.6,
-    });
-    let cx = marginX;
-    for (let i = 0; i < auditCols.length; i += 1) {
-      targetPage.drawText(auditHeaders[i], {
-        x: cx + 3.5,
-        y: topY - 11.5,
-        size: 7.1,
-        font: sansBold,
-        color: ink,
-      });
-      cx += auditCols[i];
-    }
-    return topY - 17;
-  };
-
-  y = drawAuditHeader(page, y);
-
-  for (const entry of report.auditTrail) {
-    const stageLines = wrapText(entry.stage, sansBold, 6.8, auditCols[0] - 7);
-    const actorLines = wrapText(
-      entry.actorName,
-      sansRegular,
-      6.6,
-      auditCols[1] - 7
-    );
-    const decLines = wrapText(
-      entry.decisionLabel,
-      sansBold,
-      6.6,
-      auditCols[2] - 7
-    );
-    const commentLines = wrapText(
-      entry.comment || '—',
-      sansRegular,
-      6.4,
-      auditCols[5] - 7
-    );
-    const maxLn = Math.max(
-      stageLines.length,
-      actorLines.length,
-      decLines.length,
-      commentLines.length,
-      2
-    );
-    const rowH = Math.max(22, maxLn * 8.5 + 8);
-
-    if (y - rowH < 56) {
-      page = doc.addPage([pageWidth, pageHeight]);
-      y = 788;
-      y = drawAuditHeader(page, y);
-    }
-
-    page.drawRectangle({
-      x: marginX,
-      y: y - rowH,
-      width: contentWidth,
-      height: rowH,
-      borderColor: borderGray,
-      borderWidth: 0.45,
-    });
-
-    let cx = marginX;
-    stageLines.forEach((ln, li) => {
-      page.drawText(ln, {
-        x: cx + 3.5,
-        y: y - 10 - li * 8.5,
-        size: 6.8,
-        font: sansBold,
-        color: ink,
-      });
-    });
-    cx += auditCols[0];
-
-    actorLines.forEach((ln, li) => {
-      page.drawText(ln, {
-        x: cx + 3.5,
-        y: y - 10 - li * 8.2,
-        size: 6.4,
-        font: sansRegular,
-        color: li === 0 ? ink : muted,
-      });
-    });
-    cx += auditCols[1];
-
-    decLines.forEach((ln, li) => {
-      page.drawText(ln, {
-        x: cx + 3.5,
-        y: y - 10 - li * 8.5,
-        size: 6.6,
-        font: sansBold,
-        color: navy,
-      });
-    });
-    cx += auditCols[2];
-
-    page.drawText(formatRomanianDateTime(entry.timestamp), {
-      x: cx + 3.5,
-      y: y - 11,
-      size: 6.3,
-      font: monoRegular,
-      color: ink,
-    });
-    cx += auditCols[3];
-
-    page.drawText(entry.stepId, {
-      x: cx + 3.5,
-      y: y - 11,
-      size: 6,
-      font: monoRegular,
-      color: muted,
-    });
-    cx += auditCols[4];
-
-    commentLines.forEach((ln, li) => {
-      page.drawText(ln, {
-        x: cx + 3.5,
-        y: y - 10 - li * 8.2,
-        size: 6.4,
-        font: sansRegular,
-        color: ink,
-      });
-    });
-
-    y -= rowH;
-  }
-
-  // Legal/pilot footnote
-  y = Math.max(y - 16, 40);
-  const foot = `Temei normativ: ${report.councilResolutionNumber}. Document emis electronic în baza contului instituțional (fără imagine de semnătură scanată lipită pe PDF).`;
-  const footLines = wrapText(foot, sansRegular, 6.8, contentWidth);
-  footLines.forEach((ln, li) => {
-    page.drawText(ln, {
-      x: marginX,
-      y: y - li * 9,
-      size: 6.8,
-      font: sansRegular,
+      font: serifRegular,
       color: muted,
     });
   });
@@ -563,7 +326,8 @@ export async function downloadReexamPdf(
   const link = document.createElement('a');
   link.href = url;
   link.download =
-    fileName || `raport-reexaminare-${report.registrationNumber || report.id}.pdf`;
+    fileName ||
+    `raport-reexaminare-${(report.registrationNumber || report.id).replace(/[\\/]/g, '-')}.pdf`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

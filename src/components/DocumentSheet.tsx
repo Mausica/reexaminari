@@ -62,17 +62,14 @@ export function ReportDocument({ report }: { report: ReexaminationReport }) {
     <DocumentSheet
       printable
       studentFullName={report.studentFullName}
-      studentEmail={report.studentEmail}
       studyYear={report.studyYear}
       specialization={report.specialization}
       academicYear={report.academicYear}
       targetSession={report.targetSession}
-      yearlyCountAtSubmission={report.yearlyCountAtSubmission}
       disciplines={report.disciplines}
       auditTrail={report.auditTrail}
       registrationNumber={report.registrationNumber}
       createdAt={report.createdAt}
-      status={report.status}
       councilResolutionNumber={report.councilResolutionNumber}
       declarationText={report.studentDeclarationText}
       examDateMeaning={report.examDateMeaning}
