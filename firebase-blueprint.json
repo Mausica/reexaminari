@@ -1,0 +1,287 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Institutional user profile for AFAHC students and secretariat staff.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["student", "secretary", "dean"] },
+        "displayName": { "type": "string", "maxLength": 160 },
+        "lastName": { "type": "string", "maxLength": 80 },
+        "fatherInitial": { "type": "string", "maxLength": 5 },
+        "firstName": { "type": "string", "maxLength": 80 },
+        "studyYear": { "type": "string", "enum": ["I", "II", "III", "IV"] },
+        "specialization": { "type": "string", "maxLength": 140 },
+        "groupCode": { "type": "string", "maxLength": 30 },
+        "cnp": { "type": "string", "maxLength": 13 },
+        "homeAddress": { "type": "string", "maxLength": 240 },
+        "profileCompleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "displayName", "profileCompleted", "createdAt", "updatedAt"]
+    },
+    "CertificateRequest": {
+      "title": "CertificateRequest",
+      "description": "Student certificate request processed by AFAHC FSSA secretariat.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "lastName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "fatherInitial": { "type": "string", "minLength": 1, "maxLength": 5 },
+        "firstName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "studyYear": { "type": "string", "enum": ["I", "II", "III", "IV"] },
+        "specialization": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "groupCode": { "type": "string", "maxLength": 30 },
+        "homeAddress": { "type": "string", "maxLength": 240 },
+        "cnp": { "type": "string", "maxLength": 13 },
+        "typeId": { "type": "string", "enum": ["salubrizare", "generala"] },
+        "purpose": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "destinationInstitution": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "academicYear": { "type": "string", "pattern": "^\\d{4}-\\d{4}$" },
+        "studyForm": { "type": "string", "maxLength": 100 },
+        "includeAddress": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["in_asteptare", "in_lucru", "la_decan", "aprobata", "respinsa"] },
+        "signatureMode": { "type": "string", "enum": ["electronica", "olografa"] },
+        "signedScanDataUrl": { "type": "string", "maxLength": 700000 },
+        "registrationNumber": { "type": "string", "maxLength": 60 },
+        "issuedAt": { "type": "string", "maxLength": 20 },
+        "verificationCode": { "type": "string", "maxLength": 64 },
+        "rejectionReason": { "type": "string", "maxLength": 500 },
+        "applyDigitalSignature": { "type": "boolean" },
+        "applyOfficialStamp": { "type": "boolean" },
+        "processedBy": { "type": "string", "maxLength": 128 },
+        "signedBy": { "type": "string", "maxLength": 128 },
+        "signedByName": { "type": "string", "maxLength": 160 },
+        "signedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "studentId",
+        "studentEmail",
+        "lastName",
+        "fatherInitial",
+        "firstName",
+        "studyYear",
+        "specialization",
+        "typeId",
+        "purpose",
+        "destinationInstitution",
+        "academicYear",
+        "studyForm",
+        "includeAddress",
+        "status",
+        "applyDigitalSignature",
+        "applyOfficialStamp",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CertificateTemplate": {
+      "title": "CertificateTemplate",
+      "description": "Configurable certificate template text per certificate type.",
+      "type": "object",
+      "properties": {
+        "typeId": { "type": "string", "enum": ["salubrizare", "generala"] },
+        "label": { "type": "string", "maxLength": 120 },
+        "shortDescription": { "type": "string", "maxLength": 240 },
+        "defaultDestination": { "type": "string", "maxLength": 180 },
+        "defaultPurpose": { "type": "string", "maxLength": 300 },
+        "requiresAddress": { "type": "boolean" },
+        "bodyParagraph1": { "type": "string", "maxLength": 1500 },
+        "bodyParagraph2": { "type": "string", "maxLength": 1000 }
+      },
+      "required": [
+        "typeId",
+        "label",
+        "shortDescription",
+        "defaultDestination",
+        "defaultPurpose",
+        "requiresAddress",
+        "bodyParagraph1",
+        "bodyParagraph2"
+      ]
+    },
+    "InstitutionSettings": {
+      "title": "InstitutionSettings",
+      "description": "Official AFAHC FSSA header, signatory, stamp, and sequence settings.",
+      "type": "object",
+      "properties": {
+        "ministryLine": { "type": "string", "maxLength": 160 },
+        "academyLine": { "type": "string", "maxLength": 180 },
+        "facultyLine": { "type": "string", "maxLength": 180 },
+        "city": { "type": "string", "maxLength": 80 },
+        "addressLine": { "type": "string", "maxLength": 200 },
+        "currentAcademicYear": { "type": "string", "maxLength": 20 },
+        "signatoryTitle": { "type": "string", "maxLength": 120 },
+        "signatoryName": { "type": "string", "maxLength": 120 },
+        "secondarySignatoryTitle": { "type": "string", "maxLength": 120 },
+        "secondarySignatoryName": { "type": "string", "maxLength": 120 },
+        "nextSequenceNumber": { "type": "number" },
+        "signatureImageDataUrl": { "type": "string", "maxLength": 700000 },
+        "stampImageDataUrl": { "type": "string", "maxLength": 700000 }
+      },
+      "required": [
+        "ministryLine",
+        "academyLine",
+        "facultyLine",
+        "city",
+        "addressLine",
+        "currentAcademicYear",
+        "signatoryTitle",
+        "signatoryName",
+        "secondarySignatoryTitle",
+        "secondarySignatoryName",
+        "nextSequenceNumber"
+      ]
+    },
+    "PublicVerification": {
+      "title": "PublicVerification",
+      "description": "Minimal non-sensitive certificate verification record for QR scans.",
+      "type": "object",
+      "properties": {
+        "valid": { "type": "boolean" },
+        "verificationCode": { "type": "string", "maxLength": 64 },
+        "registrationNumber": { "type": "string", "maxLength": 60 },
+        "issuedAt": { "type": "string", "maxLength": 20 },
+        "studentFullName": { "type": "string", "maxLength": 180 },
+        "studyYear": { "type": "string", "enum": ["I", "II", "III", "IV"] },
+        "specialization": { "type": "string", "maxLength": 140 },
+        "academicYear": { "type": "string", "maxLength": 20 },
+        "certificateLabel": { "type": "string", "maxLength": 120 },
+        "purpose": { "type": "string", "maxLength": 400 },
+        "destinationInstitution": { "type": "string", "maxLength": 200 },
+        "facultyLine": { "type": "string", "maxLength": 180 },
+        "academyLine": { "type": "string", "maxLength": 180 },
+        "signatoryTitle": { "type": "string", "maxLength": 120 },
+        "signatoryName": { "type": "string", "maxLength": 120 }
+      },
+      "required": [
+        "valid",
+        "verificationCode",
+        "registrationNumber",
+        "issuedAt",
+        "studentFullName",
+        "studyYear",
+        "specialization",
+        "academicYear",
+        "certificateLabel",
+        "purpose",
+        "destinationInstitution",
+        "facultyLine",
+        "academyLine",
+        "signatoryTitle",
+        "signatoryName"
+      ]
+    },
+    "ReexamDiscipline": {
+      "title": "ReexamDiscipline",
+      "description": "Closed catalog of FSSA disciplines mapped to course titulars for Anexa 1 re-examination requests.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "name": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "studyYear": { "type": "string", "enum": ["I", "II", "III", "IV"] },
+        "specialization": { "type": "string", "maxLength": 140 },
+        "semester": { "type": "string", "enum": ["I", "II"] },
+        "titularName": { "type": "string", "maxLength": 120 },
+        "titularEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "studyYear", "specialization", "semester", "titularName", "titularEmail", "active", "updatedAt"]
+    },
+    "ReexaminationReport": {
+      "title": "ReexaminationReport",
+      "description": "Student grade-improvement re-examination report (Anexa nr. 1, art. 40) with electronic approval trail.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "studentFullName": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "studyYear": { "type": "string", "enum": ["I", "II", "III", "IV"] },
+        "specialization": { "type": "string", "maxLength": 140 },
+        "academicYear": { "type": "string", "pattern": "^\\d{4}-\\d{4}$" },
+        "examDateMeaning": { "type": "string", "enum": ["data_notei", "data_dorita"] },
+        "targetSession": { "type": "string", "maxLength": 80 },
+        "councilResolutionNumber": { "type": "string", "maxLength": 160 },
+        "studentDeclarationAccepted": { "type": "boolean" },
+        "studentDeclarationText": { "type": "string", "maxLength": 500 },
+        "studentNotes": { "type": "string", "maxLength": 400 },
+        "registrationNumber": { "type": "string", "maxLength": 60 },
+        "yearlyCountAtSubmission": { "type": "number" },
+        "disciplines": { "type": "array" },
+        "auditTrail": { "type": "array" },
+        "status": { "type": "string", "enum": ["respins_automat", "la_titular", "la_sme", "la_decan", "aprobat", "respins"] },
+        "smeDecision": { "type": "string", "enum": ["in_asteptare", "aprobat", "respins"] },
+        "smeComment": { "type": "string", "maxLength": 500 },
+        "smeDecidedByName": { "type": "string", "maxLength": 160 },
+        "smeDecidedByEmail": { "type": "string", "maxLength": 160 },
+        "smeDecidedAt": { "type": "string", "maxLength": 40 },
+        "smeStepId": { "type": "string", "maxLength": 48 },
+        "deanDecision": { "type": "string", "enum": ["in_asteptare", "aprobat", "respins"] },
+        "deanComment": { "type": "string", "maxLength": 500 },
+        "deanDecidedByName": { "type": "string", "maxLength": 160 },
+        "deanDecidedByEmail": { "type": "string", "maxLength": 160 },
+        "deanDecidedAt": { "type": "string", "maxLength": 40 },
+        "deanStepId": { "type": "string", "maxLength": 48 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "studentId",
+        "studentEmail",
+        "studentFullName",
+        "studyYear",
+        "specialization",
+        "academicYear",
+        "examDateMeaning",
+        "targetSession",
+        "councilResolutionNumber",
+        "studentDeclarationAccepted",
+        "studentDeclarationText",
+        "yearlyCountAtSubmission",
+        "disciplines",
+        "auditTrail",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles keyed by Firebase Auth UID."
+    },
+    "/requests/{requestId}": {
+      "schema": { "$ref": "#/entities/CertificateRequest" },
+      "description": "Student certificate requests."
+    },
+    "/templates/{typeId}": {
+      "schema": { "$ref": "#/entities/CertificateTemplate" },
+      "description": "Official certificate templates."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/InstitutionSettings" },
+      "description": "Institution settings document (settings/institution)."
+    },
+    "/public_verifications/{verificationCode}": {
+      "schema": { "$ref": "#/entities/PublicVerification" },
+      "description": "Public verification records keyed by verification code."
+    },
+    "/reexam_disciplines/{disciplineId}": {
+      "schema": { "$ref": "#/entities/ReexamDiscipline" },
+      "description": "Closed catalog of FSSA disciplines and titular emails."
+    },
+    "/reexam_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ReexaminationReport" },
+      "description": "Anexa nr. 1 re-examination reports with sequential electronic approvals."
+    }
+  }
+}

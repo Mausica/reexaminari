@@ -1,0 +1,6 @@
+{
+  "name": "AFAHC Secretariat — Adeverințe Studenți",
+  "description": "Platformă pentru solicitarea, aprobarea și generarea adeverințelor de student în cadrul Academiei Forțelor Aeriene „Henri Coandă” — Facultatea de Sisteme și Securitate Aeriană.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

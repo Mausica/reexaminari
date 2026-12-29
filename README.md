@@ -1,11 +1,20 @@
-<div align="center">
+# AFAHC Secretariat — Facultatea de Sisteme și Securitate Aeriană
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Platformă web pentru automatizarea secretariatului din cadrul **Academiei Forțelor Aeriene „Henri Coandă” (AFAHC)**, **Facultatea de Sisteme și Securitate Aeriană**, dedicată solicitării, aprobării și eliberării adeverințelor de student în format PDF A4.
 
-  <h1>Built with AI Studio</h2>
+## Autentificare și control acces
+- Autentificare exclusivă prin **Google Sign-In** (Firebase Authentication).
+- **Secretariat (`secretary`)**: exclusiv contul `secretariat_FSSA@afahc.ro`.
+- **Studenți (`student`)**: conturi instituționale AFAHC care conțin `.std` (ex. `prenume.nume.std@afahc.ro` sau `prenume.nume@std.afahc.ro`).
+- Reguli de securitate Firestore (`firestore.rules`) cu validare strictă de rol, proprietate și schemă.
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## Tipuri de adeverințe active
+- **Scutire taxă de salubrizare**
+- **Calitatea de student**
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Rulare locală
 
-</div>
+```bash
+npm install
+npm run dev
+```

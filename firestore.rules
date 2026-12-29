@@ -1,0 +1,485 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isSecretaryEmail() {
+      return request.auth.token.email is string
+        && request.auth.token.email.lower() == 'vitanescumarciantel@gmail.com';
+    }
+
+    function isDeanEmail() {
+      return request.auth.token.email is string
+        && request.auth.token.email.lower() in [
+          'decan_fssa@afahc.ro',
+          'decan.fssa@afahc.ro',
+          'decan@afahc.ro',
+          'laurian.gherman@afahc.ro',
+          'gherman.laurian@afahc.ro'
+        ];
+    }
+
+    function isStudentEmail() {
+      return request.auth.token.email is string
+        && !isSecretaryEmail()
+        && !isDeanEmail()
+        && (
+          request.auth.token.email.lower().matches('^[a-z0-9._\\-]*\\.std[a-z0-9._\\-]*@([a-z0-9\\-]+\\.)*afahc\\.ro$') ||
+          request.auth.token.email.lower().matches('^[a-z0-9._\\-]+@([a-z0-9\\-]+\\.)*std\\.afahc\\.ro$')
+        );
+    }
+
+    function isInstitutionalUser() {
+      return isSignedIn() && (isStudentEmail() || isSecretaryEmail() || isDeanEmail());
+    }
+
+    function isSecretary() {
+      return isSignedIn() && isSecretaryEmail();
+    }
+
+    function isDean() {
+      return isSignedIn() && (
+        isDeanEmail() ||
+        request.auth.token.email.lower() == 'vitanescumarciantel@gmail.com'
+      );
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'displayName', 'profileCompleted', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'email', 'role', 'displayName', 'lastName', 'fatherInitial',
+          'firstName', 'studyYear', 'specialization', 'groupCode', 'cnp',
+          'homeAddress', 'phone', 'profileCompleted', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == request.auth.uid
+        && data.email is string && data.email.size() <= 160 && data.email.lower() == request.auth.token.email.lower()
+        && data.role in ['student', 'secretary', 'dean']
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 160
+        && data.profileCompleted is bool
+        && (!('lastName' in data) || (data.lastName is string && data.lastName.size() <= 80))
+        && (!('fatherInitial' in data) || (data.fatherInitial is string && data.fatherInitial.size() <= 5))
+        && (!('firstName' in data) || (data.firstName is string && data.firstName.size() <= 80))
+        && (!('studyYear' in data) || data.studyYear in ['I', 'II', 'III', 'IV'])
+        && (!('specialization' in data) || (data.specialization is string && data.specialization.size() <= 140))
+        && (!('groupCode' in data) || (data.groupCode is string && data.groupCode.size() <= 30))
+        && (!('cnp' in data) || (data.cnp is string && data.cnp.size() <= 13))
+        && (!('homeAddress' in data) || (data.homeAddress is string && data.homeAddress.size() <= 240))
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 25));
+    }
+
+    function isValidCertificateRequest(data) {
+      return data.keys().hasAll([
+          'studentId', 'studentEmail', 'lastName', 'fatherInitial', 'firstName',
+          'studyYear', 'specialization', 'typeId', 'purpose',
+          'destinationInstitution', 'academicYear', 'studyForm', 'includeAddress',
+          'status', 'applyDigitalSignature', 'applyOfficialStamp', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'studentId', 'studentEmail', 'lastName', 'fatherInitial', 'firstName',
+          'studyYear', 'specialization', 'groupCode', 'homeAddress', 'cnp',
+          'typeId', 'purpose', 'destinationInstitution', 'academicYear', 'studyForm',
+          'includeAddress', 'notes', 'status', 'signatureMode', 'signedScanDataUrl',
+          'registrationNumber', 'issuedAt', 'verificationCode', 'rejectionReason',
+          'applyDigitalSignature', 'applyOfficialStamp', 'processedBy', 'processedByName',
+          'signedBy', 'signedByName', 'signedAt', 'createdAt', 'updatedAt'
+        ])
+        && data.studentId is string && data.studentId.size() >= 1 && data.studentId.size() <= 128
+        && data.studentEmail is string && data.studentEmail.size() <= 160
+        && data.lastName is string && data.lastName.size() >= 1 && data.lastName.size() <= 80
+        && data.fatherInitial is string && data.fatherInitial.size() >= 1 && data.fatherInitial.size() <= 5
+        && data.firstName is string && data.firstName.size() >= 1 && data.firstName.size() <= 80
+        && data.studyYear in ['I', 'II', 'III', 'IV']
+        && data.specialization is string && data.specialization.size() >= 2 && data.specialization.size() <= 140
+        && (!('groupCode' in data) || (data.groupCode is string && data.groupCode.size() <= 30))
+        && (!('homeAddress' in data) || (data.homeAddress is string && data.homeAddress.size() <= 240))
+        && (!('cnp' in data) || (data.cnp is string && data.cnp.size() <= 13))
+        && data.typeId in ['salubrizare', 'generala']
+        && data.purpose is string && data.purpose.size() >= 5 && data.purpose.size() <= 400
+        && data.destinationInstitution is string && data.destinationInstitution.size() >= 2 && data.destinationInstitution.size() <= 200
+        && data.academicYear is string && data.academicYear.matches('^\\d{4}-\\d{4}$')
+        && data.studyForm is string && data.studyForm.size() <= 100
+        && data.includeAddress is bool
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 400))
+        && data.status in ['in_asteptare', 'in_lucru', 'la_decan', 'aprobata', 'respinsa']
+        && (!('signatureMode' in data) || data.signatureMode in ['electronica', 'olografa'])
+        && (!('signedScanDataUrl' in data) || (data.signedScanDataUrl is string && data.signedScanDataUrl.size() <= 700000))
+        && (!('registrationNumber' in data) || (data.registrationNumber is string && data.registrationNumber.size() <= 60))
+        && (!('issuedAt' in data) || (data.issuedAt is string && data.issuedAt.size() <= 20))
+        && (!('verificationCode' in data) || (data.verificationCode is string && data.verificationCode.size() <= 64))
+        && (!('rejectionReason' in data) || (data.rejectionReason is string && data.rejectionReason.size() <= 500))
+        && data.applyDigitalSignature is bool
+        && data.applyOfficialStamp is bool
+        && (!('processedBy' in data) || (data.processedBy is string && data.processedBy.size() <= 128))
+        && (!('processedByName' in data) || (data.processedByName is string && data.processedByName.size() <= 160))
+        && (!('signedBy' in data) || (data.signedBy is string && data.signedBy.size() <= 128))
+        && (!('signedByName' in data) || (data.signedByName is string && data.signedByName.size() <= 160));
+    }
+
+    function isValidTemplate(data) {
+      return data.keys().hasAll([
+          'typeId', 'label', 'shortDescription', 'defaultDestination',
+          'defaultPurpose', 'requiresAddress', 'bodyParagraph1', 'bodyParagraph2', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'typeId', 'label', 'shortDescription', 'defaultDestination',
+          'defaultPurpose', 'requiresAddress', 'bodyParagraph1', 'bodyParagraph2', 'updatedAt'
+        ])
+        && data.typeId in ['salubrizare', 'generala']
+        && data.label is string && data.label.size() >= 3 && data.label.size() <= 120
+        && data.shortDescription is string && data.shortDescription.size() >= 5 && data.shortDescription.size() <= 240
+        && data.defaultDestination is string && data.defaultDestination.size() >= 2 && data.defaultDestination.size() <= 180
+        && data.defaultPurpose is string && data.defaultPurpose.size() >= 5 && data.defaultPurpose.size() <= 300
+        && data.requiresAddress is bool
+        && data.bodyParagraph1 is string && data.bodyParagraph1.size() >= 20 && data.bodyParagraph1.size() <= 1500
+        && data.bodyParagraph2 is string && data.bodyParagraph2.size() >= 10 && data.bodyParagraph2.size() <= 1000;
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll([
+          'ministryLine', 'academyLine', 'facultyLine', 'city', 'addressLine',
+          'currentAcademicYear', 'signatoryTitle', 'signatoryName',
+          'secondarySignatoryTitle', 'secondarySignatoryName', 'nextSequenceNumber', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ministryLine', 'academyLine', 'facultyLine', 'city', 'addressLine',
+          'currentAcademicYear', 'signatoryTitle', 'signatoryName',
+          'secondarySignatoryTitle', 'secondarySignatoryName', 'nextSequenceNumber',
+          'signatureImageDataUrl', 'stampImageDataUrl', 'updatedAt'
+        ])
+        && data.ministryLine is string && data.ministryLine.size() <= 160
+        && data.academyLine is string && data.academyLine.size() <= 180
+        && data.facultyLine is string && data.facultyLine.size() <= 180
+        && data.city is string && data.city.size() <= 80
+        && data.addressLine is string && data.addressLine.size() <= 200
+        && data.currentAcademicYear is string && data.currentAcademicYear.matches('^\\d{4}-\\d{4}$')
+        && data.signatoryTitle is string && data.signatoryTitle.size() <= 120
+        && data.signatoryName is string && data.signatoryName.size() <= 120
+        && data.secondarySignatoryTitle is string && data.secondarySignatoryTitle.size() <= 120
+        && data.secondarySignatoryName is string && data.secondarySignatoryName.size() <= 120
+        && data.nextSequenceNumber is int && data.nextSequenceNumber >= 1 && data.nextSequenceNumber <= 999999
+        && (!('signatureImageDataUrl' in data) || (data.signatureImageDataUrl is string && data.signatureImageDataUrl.size() <= 700000))
+        && (!('stampImageDataUrl' in data) || (data.stampImageDataUrl is string && data.stampImageDataUrl.size() <= 700000));
+    }
+
+    function isValidPublicVerification(data) {
+      return data.keys().hasAll([
+          'valid', 'verificationCode', 'registrationNumber', 'issuedAt',
+          'studentFullName', 'studyYear', 'specialization', 'academicYear',
+          'certificateLabel', 'purpose', 'destinationInstitution',
+          'facultyLine', 'academyLine', 'signatoryTitle', 'signatoryName', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'valid', 'verificationCode', 'registrationNumber', 'issuedAt',
+          'studentFullName', 'studyYear', 'specialization', 'academicYear',
+          'certificateLabel', 'purpose', 'destinationInstitution',
+          'facultyLine', 'academyLine', 'signatoryTitle', 'signatoryName', 'createdAt'
+        ])
+        && data.valid is bool
+        && data.verificationCode is string && data.verificationCode.size() <= 64
+        && data.registrationNumber is string && data.registrationNumber.size() <= 60
+        && data.issuedAt is string && data.issuedAt.size() <= 20
+        && data.studentFullName is string && data.studentFullName.size() <= 180
+        && data.studyYear in ['I', 'II', 'III', 'IV']
+        && data.specialization is string && data.specialization.size() <= 140
+        && data.academicYear is string && data.academicYear.size() <= 20
+        && data.certificateLabel is string && data.certificateLabel.size() <= 120
+        && data.purpose is string && data.purpose.size() <= 400
+        && data.destinationInstitution is string && data.destinationInstitution.size() <= 200
+        && data.facultyLine is string && data.facultyLine.size() <= 180
+        && data.academyLine is string && data.academyLine.size() <= 180
+        && data.signatoryTitle is string && data.signatoryTitle.size() <= 120
+        && data.signatoryName is string && data.signatoryName.size() <= 120;
+    }
+
+    function isValidReexamDiscipline(data) {
+      return data.keys().hasAll([
+          'code', 'name', 'studyYear', 'specialization', 'semester',
+          'titularName', 'titularEmail', 'active', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'code', 'name', 'studyYear', 'specialization', 'semester',
+          'titularName', 'titularEmail', 'active', 'updatedAt'
+        ])
+        && data.code is string && data.code.size() >= 2 && data.code.size() <= 32
+        && data.name is string && data.name.size() >= 3 && data.name.size() <= 160
+        && data.studyYear in ['I', 'II', 'III', 'IV']
+        && data.specialization is string && data.specialization.size() >= 2 && data.specialization.size() <= 140
+        && data.semester in ['I', 'II']
+        && data.titularName is string && data.titularName.size() >= 2 && data.titularName.size() <= 120
+        && data.titularEmail is string && data.titularEmail.size() >= 5 && data.titularEmail.size() <= 160
+        && data.active is bool;
+    }
+
+    function isValidReexamReport(data) {
+      return data.keys().hasAll([
+          'studentId', 'studentEmail', 'studentFullName', 'studyYear', 'specialization',
+          'academicYear', 'examDateMeaning', 'targetSession', 'councilResolutionNumber',
+          'studentDeclarationAccepted', 'studentDeclarationText',
+          'yearlyCountAtSubmission', 'disciplines', 'auditTrail', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'studentId', 'studentEmail', 'studentFullName', 'studyYear', 'specialization',
+          'academicYear', 'examDateMeaning', 'targetSession', 'councilResolutionNumber',
+          'studentDeclarationAccepted', 'studentDeclarationText', 'studentNotes',
+          'registrationNumber', 'yearlyCountAtSubmission', 'disciplines', 'auditTrail',
+          'status', 'smeDecision', 'smeComment', 'smeDecidedByName', 'smeDecidedByEmail',
+          'smeDecidedAt', 'smeStepId', 'deanDecision', 'deanComment', 'deanDecidedByName',
+          'deanDecidedByEmail', 'deanDecidedAt', 'deanStepId', 'createdAt', 'updatedAt'
+        ])
+        && data.studentId is string && data.studentId.size() >= 1 && data.studentId.size() <= 128
+        && data.studentEmail is string && data.studentEmail.size() >= 5 && data.studentEmail.size() <= 160
+        && data.studentFullName is string && data.studentFullName.size() >= 3 && data.studentFullName.size() <= 180
+        && data.studyYear in ['I', 'II', 'III', 'IV']
+        && data.specialization is string && data.specialization.size() >= 2 && data.specialization.size() <= 140
+        && data.academicYear is string && data.academicYear.matches('^\\d{4}-\\d{4}$')
+        && data.examDateMeaning in ['data_notei', 'data_dorita']
+        && data.targetSession is string && data.targetSession.size() >= 3 && data.targetSession.size() <= 80
+        && data.councilResolutionNumber is string && data.councilResolutionNumber.size() <= 160
+        && data.studentDeclarationAccepted == true
+        && data.studentDeclarationText is string && data.studentDeclarationText.size() >= 10 && data.studentDeclarationText.size() <= 500
+        && (!('studentNotes' in data) || (data.studentNotes is string && data.studentNotes.size() <= 400))
+        && (!('registrationNumber' in data) || (data.registrationNumber is string && data.registrationNumber.size() <= 60))
+        && data.yearlyCountAtSubmission is int && data.yearlyCountAtSubmission >= 0 && data.yearlyCountAtSubmission <= 100
+        && data.disciplines is list && data.disciplines.size() >= 1 && data.disciplines.size() <= 3
+        && data.auditTrail is list && data.auditTrail.size() >= 1 && data.auditTrail.size() <= 16
+        && data.status in ['respins_automat', 'la_titular', 'la_sme', 'la_decan', 'aprobat', 'respins']
+        && (!('smeDecision' in data) || data.smeDecision in ['in_asteptare', 'aprobat', 'respins'])
+        && (!('smeComment' in data) || (data.smeComment is string && data.smeComment.size() <= 500))
+        && (!('smeDecidedByName' in data) || (data.smeDecidedByName is string && data.smeDecidedByName.size() <= 160))
+        && (!('smeDecidedByEmail' in data) || (data.smeDecidedByEmail is string && data.smeDecidedByEmail.size() <= 160))
+        && (!('smeDecidedAt' in data) || (data.smeDecidedAt is string && data.smeDecidedAt.size() <= 40))
+        && (!('smeStepId' in data) || (data.smeStepId is string && data.smeStepId.size() <= 48))
+        && (!('deanDecision' in data) || data.deanDecision in ['in_asteptare', 'aprobat', 'respins'])
+        && (!('deanComment' in data) || (data.deanComment is string && data.deanComment.size() <= 500))
+        && (!('deanDecidedByName' in data) || (data.deanDecidedByName is string && data.deanDecidedByName.size() <= 160))
+        && (!('deanDecidedByEmail' in data) || (data.deanDecidedByEmail is string && data.deanDecidedByEmail.size() <= 160))
+        && (!('deanDecidedAt' in data) || (data.deanDecidedAt is string && data.deanDecidedAt.size() <= 40))
+        && (!('deanStepId' in data) || (data.deanStepId is string && data.deanStepId.size() <= 48));
+    }
+
+    function isValidReexamConfig(data) {
+      return data.keys().hasAll([
+          'academicYear', 'councilResolutionNumber', 'examDateMeaning',
+          'smeApproverName', 'smeApproverEmail',
+          'deanApproverName', 'deanApproverEmail',
+          'serviceAccountEmail', 'enforceStrictTitularEmail', 'slaWarningDays',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'academicYear', 'councilResolutionNumber', 'examDateMeaning',
+          'smeApproverName', 'smeApproverEmail',
+          'deanApproverName', 'deanApproverEmail',
+          'serviceAccountEmail', 'enforceStrictTitularEmail', 'slaWarningDays',
+          'updatedAt'
+        ])
+        && data.academicYear is string && data.academicYear.matches('^\\d{4}-\\d{4}$')
+        && data.councilResolutionNumber is string && data.councilResolutionNumber.size() >= 5 && data.councilResolutionNumber.size() <= 180
+        && data.examDateMeaning in ['data_notei', 'data_dorita']
+        && data.smeApproverName is string && data.smeApproverName.size() >= 2 && data.smeApproverName.size() <= 120
+        && data.smeApproverEmail is string && data.smeApproverEmail.size() >= 5 && data.smeApproverEmail.size() <= 160
+        && data.deanApproverName is string && data.deanApproverName.size() >= 2 && data.deanApproverName.size() <= 120
+        && data.deanApproverEmail is string && data.deanApproverEmail.size() >= 5 && data.deanApproverEmail.size() <= 160
+        && data.serviceAccountEmail is string && data.serviceAccountEmail.size() >= 5 && data.serviceAccountEmail.size() <= 160
+        && data.enforceStrictTitularEmail is bool
+        && data.slaWarningDays is int && data.slaWarningDays >= 1 && data.slaWarningDays <= 30;
+    }
+
+    // 4. Collection Rules
+    match /test/connection {
+      allow get: if true;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isInstitutionalUser() && (request.auth.uid == userId || isSecretary());
+      allow list: if isSecretary();
+      allow create: if isValidId(userId)
+        && isInstitutionalUser()
+        && request.auth.uid == userId
+        && isValidUser(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (isDeanEmail()
+          ? (incoming().role == 'dean')
+          : (isSecretaryEmail() ? (incoming().role == 'secretary') : (incoming().role == 'student')));
+      allow update: if isValidId(userId)
+        && isInstitutionalUser()
+        && request.auth.uid == userId
+        && isValidUser(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().role == existing().role
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'lastName', 'fatherInitial', 'firstName',
+          'studyYear', 'specialization', 'groupCode', 'cnp', 'homeAddress',
+          'phone', 'profileCompleted', 'updatedAt'
+        ]);
+    }
+
+    match /requests/{requestId} {
+      allow get: if isValidId(requestId) && isInstitutionalUser() && (existing().studentId == request.auth.uid || isSecretary() || isDean());
+      allow list: if isInstitutionalUser() && (existing().studentId == request.auth.uid || isSecretary() || isDean());
+      allow create: if isValidId(requestId)
+        && isInstitutionalUser()
+        && isValidCertificateRequest(incoming())
+        && incoming().studentId == request.auth.uid
+        && incoming().studentEmail.lower() == request.auth.token.email.lower()
+        && incoming().status == 'in_asteptare'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && !('registrationNumber' in incoming())
+        && !('verificationCode' in incoming())
+        && !('processedBy' in incoming())
+        && !('signedBy' in incoming())
+        && !('signedByName' in incoming())
+        && !('signedAt' in incoming())
+        && !('signedScanDataUrl' in incoming());
+      allow update: if isValidId(requestId)
+        && isValidCertificateRequest(incoming())
+        && incoming().studentId == existing().studentId
+        && incoming().studentEmail == existing().studentEmail
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isSecretary()
+            && (
+              incoming().status in ['in_lucru', 'la_decan', 'respinsa']
+              || (incoming().status == 'aprobata' && incoming().signatureMode == 'olografa')
+            )
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'signatureMode', 'signedScanDataUrl',
+              'registrationNumber', 'issuedAt', 'verificationCode',
+              'rejectionReason', 'applyDigitalSignature', 'applyOfficialStamp',
+              'processedBy', 'processedByName', 'signedBy', 'signedByName',
+              'signedAt', 'updatedAt'
+            ])
+          ) ||
+          (
+            isDean()
+            && incoming().status in ['aprobata', 'respinsa', 'in_asteptare']
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'signatureMode', 'signedScanDataUrl', 'verificationCode',
+              'rejectionReason', 'applyDigitalSignature', 'applyOfficialStamp',
+              'signedBy', 'signedByName', 'signedAt', 'updatedAt'
+            ])
+          )
+        );
+    }
+
+    match /templates/{typeId} {
+      allow get: if isValidId(typeId) && isInstitutionalUser();
+      allow list: if isInstitutionalUser();
+      allow create, update: if isValidId(typeId)
+        && isSecretary()
+        && isValidTemplate(incoming())
+        && incoming().typeId == typeId
+        && incoming().updatedAt == request.time;
+    }
+
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'institution' && isInstitutionalUser();
+      allow create: if isValidId(settingId)
+        && settingId == 'institution'
+        && isSecretary()
+        && isValidSettings(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(settingId)
+        && settingId == 'institution'
+        && isValidSettings(incoming())
+        && incoming().updatedAt == request.time
+        && (
+          isSecretary()
+          || (
+            isDean()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'signatureImageDataUrl', 'updatedAt'
+            ])
+          )
+        );
+    }
+
+    match /public_verifications/{verificationCode} {
+      allow get: if isValidId(verificationCode);
+      allow create, update: if isValidId(verificationCode)
+        && (isDean() || isSecretary())
+        && isValidPublicVerification(incoming())
+        && incoming().verificationCode == verificationCode
+        && incoming().createdAt == request.time;
+    }
+
+    match /reexam_disciplines/{disciplineId} {
+      allow get: if isValidId(disciplineId) && isInstitutionalUser();
+      allow list: if isInstitutionalUser();
+      allow create, update: if isValidId(disciplineId)
+        && (isSecretary() || isDean())
+        && isValidReexamDiscipline(incoming())
+        && incoming().updatedAt == request.time;
+    }
+
+    match /reexam_reports/{reportId} {
+      allow get: if isValidId(reportId) && isInstitutionalUser() && (
+        existing().studentId == request.auth.uid || isSecretary() || isDean()
+      );
+      allow list: if isInstitutionalUser() && (
+        existing().studentId == request.auth.uid || isSecretary() || isDean()
+      );
+      allow create: if isValidId(reportId)
+        && isInstitutionalUser()
+        && isValidReexamReport(incoming())
+        && incoming().studentId == request.auth.uid
+        && incoming().studentEmail.lower() == request.auth.token.email.lower()
+        && incoming().status in ['la_titular', 'respins_automat']
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && !('smeDecidedByEmail' in incoming())
+        && !('deanDecidedByEmail' in incoming());
+      allow update: if isValidId(reportId)
+        && (isSecretary() || isDean())
+        && isValidReexamReport(incoming())
+        && incoming().studentId == existing().studentId
+        && incoming().studentEmail == existing().studentEmail
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'disciplines', 'auditTrail', 'status', 'registrationNumber',
+          'smeDecision', 'smeComment', 'smeDecidedByName', 'smeDecidedByEmail',
+          'smeDecidedAt', 'smeStepId', 'deanDecision', 'deanComment',
+          'deanDecidedByName', 'deanDecidedByEmail', 'deanDecidedAt',
+          'deanStepId', 'updatedAt'
+        ]);
+    }
+
+    match /reexam_config/{configId} {
+      allow get: if isValidId(configId) && configId == 'default' && isInstitutionalUser();
+      allow create, update: if isValidId(configId)
+        && configId == 'default'
+        && (isSecretary() || isDean())
+        && isValidReexamConfig(incoming())
+        && incoming().updatedAt == request.time;
+    }
+  }
+}
