@@ -8,7 +8,7 @@ import {
   type ButtonHTMLAttributes,
   type ReactNode,
 } from 'react';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { Link, useRouter } from '../lib/router.tsx';
 
 /* ---------- Buttons ---------- */
@@ -18,13 +18,13 @@ type Variant = 'primary' | 'secondary' | 'danger' | 'quiet';
 const VARIANTS: Record<Variant, string> = {
   primary: 'bg-brand text-on-brand hover:bg-brand-dark',
   secondary:
-    'bg-raised text-slate-900 border border-slate-300 hover:bg-slate-50',
+    'bg-raised text-slate-900 hover:bg-slate-50',
   danger: 'bg-red-700 text-on-brand hover:bg-red-800',
   quiet: 'text-brand hover:bg-slate-100',
 };
 
 export function buttonClass(variant: Variant = 'primary', extra = ''): string {
-  return `inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-base font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default ${VARIANTS[variant]} ${extra}`;
+  return `inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-base font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default ${VARIANTS[variant]} ${extra}`;
 }
 
 export function Button({
@@ -38,15 +38,28 @@ export function Button({
   );
 }
 
+/** A round, light button that holds a single icon. */
+export const roundClass =
+  'flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-raised text-slate-900 transition-colors hover:bg-slate-50 cursor-pointer';
+
+/** The arrow in the corner of a card that opens something. */
+export function CardArrow() {
+  return (
+    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-raised text-slate-900">
+      <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
+    </span>
+  );
+}
+
 /** A quiet card that groups rows of the same kind. */
 export const listClass =
-  'divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-surface px-4 sm:px-5';
+  'divide-y divide-slate-200 rounded-2xl bg-surface px-5 py-1 sm:px-6';
 
 /* ---------- Form fields ---------- */
 
 // 16px text: anything smaller makes iPhones zoom in when the field is focused.
 export const inputClass =
-  'w-full min-h-12 rounded-xl border border-slate-300 bg-raised px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400';
+  'w-full min-h-12 rounded-xl border border-slate-300 bg-raised px-4.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400';
 
 export function Field({
   label,
@@ -83,22 +96,34 @@ export function Field({
 
 /* ---------- Page structure ---------- */
 
+/** Two lines, one light and one bold. */
+export function Heading({ lead, title }: { lead?: string; title: string }) {
+  return (
+    <h1 className="min-w-0 break-words text-3xl leading-tight tracking-tight sm:text-4xl sm:leading-tight">
+      {lead && <span className="block font-light">{lead}</span>}
+      <span className="block font-bold">{title}</span>
+    </h1>
+  );
+}
+
 export function Page({
+  lead,
   title,
   back,
   aside,
   children,
 }: {
+  lead?: string;
   title: string;
   back?: { to: string; label: string };
   aside?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <main className="mx-auto w-full max-w-2xl px-5 py-6 sm:py-10">
+    <main className="mx-auto w-full max-w-3xl px-5 pb-16 pt-4 sm:pt-8">
       {back && <BackLink {...back} />}
-      <div className="mb-6 flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+      <div className="mb-6 flex items-end justify-between gap-4">
+        <Heading lead={lead} title={title} />
         {aside}
       </div>
       {children}
@@ -118,9 +143,11 @@ export function BackLink({
   return (
     <Link
       to={to}
-      className={`-ml-2 mb-2 inline-flex min-h-11 items-center gap-1 pr-3 text-base text-brand ${className}`}
+      className={`mb-5 inline-flex items-center gap-3 pr-3 text-base font-medium ${className}`}
     >
-      <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+      <span className={roundClass}>
+        <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+      </span>
       {label}
     </Link>
   );
@@ -235,12 +262,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         role="status"
-        className="pointer-events-none fixed inset-x-0 top-16 z-50 flex justify-center px-4"
+        className="pointer-events-none fixed inset-x-0 top-5 z-50 flex justify-center px-4"
       >
         {toast && (
           <p
             key={toast.id}
-            className="max-w-md rounded-xl bg-[#1f2937] px-4 py-3 text-base text-white shadow-lg"
+            className="max-w-md rounded-xl bg-[#2c2e32] px-5 py-3 text-base text-white shadow-lg"
           >
             {toast.message}
           </p>
@@ -252,7 +279,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
 export const useToast = () => useContext(ToastContext);
 
-/* ---------- Dialog: bottom sheet on phones, centred on larger screens ---------- */
+/* ---------- Dialog ---------- */
 
 export function Sheet({
   title,
@@ -284,14 +311,14 @@ export function Sheet({
       }}
       className="sheet"
     >
-      <div className="p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-        <div className="mb-4 flex items-start justify-between gap-3">
-          <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
+      <div className="p-6">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Închide"
-            className="-mr-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 cursor-pointer"
+            className={roundClass}
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>

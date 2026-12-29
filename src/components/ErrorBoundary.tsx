@@ -30,7 +30,7 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       return (
         <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6">
-          <div className="max-w-md w-full bg-surface border border-slate-200 rounded-xl p-6 space-y-4 text-center">
+          <div className="max-w-md w-full bg-surface rounded-2xl p-6 space-y-4 text-center">
             <h2 className="text-lg font-semibold text-slate-900">
               Eroare de aplicație
             </h2>
@@ -40,7 +40,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="px-4 py-2 bg-[#1E3A5F] text-white text-sm font-medium rounded-md cursor-pointer"
+              className="px-4 py-2 bg-brand text-on-brand text-sm font-medium rounded-full cursor-pointer"
             >
               Reîncarcă pagina
             </button>

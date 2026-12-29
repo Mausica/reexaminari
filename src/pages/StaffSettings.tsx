@@ -79,7 +79,7 @@ function Menu() {
   const done = checkScenarios(reports).filter((s) => s.done).length;
   return (
     <Page title="Setări">
-      <div className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-surface px-4 sm:px-5">
+      <div className="divide-y divide-slate-200 rounded-2xl bg-surface px-5 py-1 sm:px-6">
         <RowLink
           to={`${BASE}/discipline`}
           title="Discipline"
@@ -189,7 +189,7 @@ function Disciplines() {
           <Notice tone="error">{error}</Notice>
         </div>
       )}
-      <div className="border-t border-slate-200">
+      <div className="rounded-2xl bg-surface px-5 py-1 sm:px-6">
         <Disclosure title="Adaugă o disciplină">
           <form noValidate onSubmit={add} className="space-y-5">
             <Field label="Cod" htmlFor="d-code">
@@ -287,7 +287,7 @@ function Disciplines() {
       {disciplines.length === 0 && (
         <EmptyState>Catalogul este gol.</EmptyState>
       )}
-      <ul className="divide-y divide-slate-200">
+      <ul className="mt-3 divide-y divide-slate-200 rounded-2xl bg-surface px-5 py-1 sm:px-6">
         {disciplines.map((d) => (
           <li key={d.id} className="py-4">
             <p className="text-base font-medium">{d.name}</p>
@@ -302,7 +302,7 @@ function Disciplines() {
         ))}
       </ul>
 
-      <div className="mt-6 border-t border-slate-200 pt-6">
+      <div className="mt-6">
         <Button variant="secondary" disabled={busy} onClick={() => void seed()}>
           Salvează catalogul de test
         </Button>
@@ -412,7 +412,7 @@ function Configuration() {
                 return (
                   <label
                     key={mode}
-                    className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-300 p-4 has-checked:border-brand"
+                    className="flex cursor-pointer items-start gap-3 rounded-xl border border-transparent bg-surface p-4 has-checked:border-brand"
                   >
                     <input
                       type="radio"
@@ -442,7 +442,7 @@ function Configuration() {
         {textField('deanApproverEmail', 'Email decan', 'email')}
         {textField('serviceAccountEmail', 'Cont de serviciu Microsoft 365', 'email')}
 
-        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-300 p-4">
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-transparent bg-surface p-4">
           <input
             type="checkbox"
             className="mt-0.5 h-6 w-6 shrink-0 accent-brand"
@@ -504,7 +504,7 @@ function Testing() {
         <p className="mb-3 mt-1 text-sm text-slate-600">
           Se bifează singure, din rapoartele aflate în registru.
         </p>
-        <ul className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-surface px-4 sm:px-5">
+        <ul className="divide-y divide-slate-200 rounded-2xl bg-surface px-5 py-1 sm:px-6">
           {scenarios.map((s) => (
             <li key={s.id} className="flex items-start gap-3 py-3">
               {s.done ? (
@@ -549,7 +549,7 @@ function Testing() {
         <p className="mb-3 mt-1 text-sm text-slate-600">
           Bifele se păstrează doar pe acest dispozitiv.
         </p>
-        <ul className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-surface px-4 sm:px-5">
+        <ul className="divide-y divide-slate-200 rounded-2xl bg-surface px-5 py-1 sm:px-6">
           {READINESS_ITEMS.map((item) => (
             <li key={item.id}>
               <label className="flex cursor-pointer items-start gap-3 py-3">
@@ -591,7 +591,7 @@ function Pilot() {
 
   return (
     <Page title="Despre pilot" back={BACK}>
-      <dl className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-surface px-4 sm:px-5">
+      <dl className="divide-y divide-slate-200 rounded-2xl bg-surface px-5 py-1 sm:px-6">
         {stats.map(([label, value]) => (
           <div key={label} className="flex items-baseline justify-between gap-4 py-3">
             <dt className="text-base text-slate-600">{label}</dt>
@@ -609,7 +609,7 @@ function Pilot() {
         Documentul echipei (PDF)
       </a>
 
-      <div className="mt-6 border-t border-slate-200">
+      <div className="mt-6 rounded-2xl bg-surface px-5 py-1 sm:px-6">
         <Disclosure title="Circuitul raportului">
           <ol className="space-y-3">
             {CIRCUIT_STEPS.map((step, i) => (
@@ -741,7 +741,7 @@ function Template() {
           din comentarii.
         </li>
       </ul>
-      <div className="border-t border-slate-200">
+      <div className="rounded-2xl bg-surface px-5 py-1 sm:px-6">
         <Disclosure title="Vezi codul">
           <pre className="max-h-96 overflow-auto rounded-xl bg-slate-50 p-4 font-mono text-xs leading-relaxed">
             {html}

@@ -1,39 +1,41 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
-  --font-display: var(--font-sans);
+  --font-sans: "Red Hat Text", system-ui, sans-serif;
+  --font-display: "Red Hat Display", system-ui, sans-serif;
   --font-serif: "Liberation Serif", "Times New Roman", serif;
   --font-mono: ui-monospace, "Cascadia Mono", Menlo, monospace;
-  /* Small corners: closer to a printed form than to a toy */
-  --radius-lg: 0.25rem;
-  --radius-xl: 0.25rem;
-  --radius-2xl: 0.375rem;
-  /* The header band, the same in both themes, with the gold of the crest */
-  --color-band: #18222f;
-  --color-gold: #d9b310;
-  --color-brand: #1f3550;
-  --color-brand-dark: #14253a;
+  /* Large, soft corners; buttons are full pills */
+  --radius-lg: 0.75rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.75rem;
+  /* Black marks what is active or comes next */
+  --color-brand: #141518;
+  --color-brand-dark: #303237;
   --color-on-brand: #ffffff;
+  /* The only colour: one card on a page, the one that matters most */
+  --color-accent: #9db1c5;
+  --color-on-accent: #121316;
+  --color-on-accent-soft: #2b3845;
   /* Greys that get lighter with each layer: page, section, control */
-  --color-canvas: #d2d6db;
-  --color-surface: #e7e9ec;
-  --color-raised: #f7f8f9;
-  --color-slate-50: #eceef0;
-  --color-slate-100: #d6dade;
-  --color-slate-200: #c5cad0;
-  --color-slate-300: #a4acb5;
-  --color-slate-400: #626c77;
-  --color-slate-500: #4b5561;
-  --color-slate-600: #3f4954;
-  --color-slate-700: #323b45;
-  --color-slate-900: #1a2129;
-  --color-red-50: #f0d9d9;
+  --color-canvas: #d9dadc;
+  --color-surface: #ebecee;
+  --color-raised: #fcfcfd;
+  --color-slate-50: #f1f2f3;
+  --color-slate-100: #dfe0e3;
+  --color-slate-200: #d3d5d8;
+  --color-slate-300: #b6b9be;
+  --color-slate-400: #666a71;
+  --color-slate-500: #54585f;
+  --color-slate-600: #474a51;
+  --color-slate-700: #35383e;
+  --color-slate-900: #121316;
+  --color-red-50: #f2dada;
   --color-red-700: #a11212;
   --color-red-800: #860e0e;
-  --color-amber-50: #efe3c8;
+  --color-amber-50: #f1e4c8;
   --color-amber-800: #7a3b00;
-  --color-emerald-50: #d3e5da;
+  --color-emerald-50: #d5e7dc;
   --color-emerald-600: #2f6e52;
   --color-emerald-700: #0a5c3e;
 }
@@ -56,21 +58,24 @@
 /* The same names with evening values, so pages need no dark variants. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-canvas: #101317;
-  --color-surface: #1b2026;
-  --color-raised: #282f37;
-  --color-brand: #a9bfd8;
-  --color-brand-dark: #bfd0e4;
-  --color-on-brand: #141c26;
-  --color-slate-50: #30383f;
-  --color-slate-100: #2c333b;
-  --color-slate-200: #323a43;
-  --color-slate-300: #4a545f;
-  --color-slate-400: #919ba6;
-  --color-slate-500: #9ba5b0;
-  --color-slate-600: #afb8c1;
-  --color-slate-700: #c2c9d0;
-  --color-slate-900: #e0e4e8;
+  --color-canvas: #0f1012;
+  --color-surface: #1c1d20;
+  --color-raised: #2c2e32;
+  --color-brand: #e3e5e8;
+  --color-brand-dark: #cdd0d5;
+  --color-on-brand: #141518;
+  --color-accent: #364a5e;
+  --color-on-accent: #edf1f5;
+  --color-on-accent-soft: #c4d0dc;
+  --color-slate-50: #383a3f;
+  --color-slate-100: #2f3135;
+  --color-slate-200: #313338;
+  --color-slate-300: #4c4f55;
+  --color-slate-400: #989ca3;
+  --color-slate-500: #a1a5ac;
+  --color-slate-600: #b4b7bd;
+  --color-slate-700: #c7cacf;
+  --color-slate-900: #e6e8eb;
   --color-emerald-50: #1a3529;
   --color-red-50: #3a2226;
   --color-red-700: #eda1a1;
@@ -93,15 +98,21 @@
   }
 
   h1, h2, h3, h4 {
+    font-family: var(--font-display);
     text-wrap: balance;
+  }
+
+  /* The official document keeps its own font */
+  .a4-print-sheet :is(h1, h2, h3, h4) {
+    font-family: inherit;
   }
 
   /* One arrow, the same on every phone and browser */
   select {
     appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23666a71' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-position: right 0.75rem center;
+    background-position: right 1rem center;
   }
 
   :focus-visible {
@@ -118,29 +129,21 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Bottom sheet on phones, centred dialog from 640px up */
+/* Dialog: a card in the middle of the page, on every screen */
 .sheet {
-  width: 100%;
-  max-width: 100%;
-  max-height: 90dvh;
-  margin: auto 0 0;
+  width: calc(100% - 2rem);
+  max-width: 30rem;
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
   overflow-y: auto;
   overscroll-behavior: contain;
   color: inherit;
   background: var(--color-surface);
-  border-radius: 0.5rem 0.5rem 0 0;
+  border-radius: 1.75rem;
 }
 
 .sheet::backdrop {
-  background: rgb(15 23 42 / 0.45);
-}
-
-@media (min-width: 640px) {
-  .sheet {
-    max-width: 30rem;
-    margin: auto;
-    border-radius: 0.5rem;
-  }
+  background: rgb(15 16 18 / 0.5);
 }
 
 @media print {

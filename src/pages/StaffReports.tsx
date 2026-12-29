@@ -8,6 +8,7 @@ import {
   BackLink,
   Button,
   buttonClass,
+  CardArrow,
   Disclosure,
   EmptyState,
   Field,
@@ -15,6 +16,7 @@ import {
   listClass,
   Notice,
   Page,
+  roundClass,
   Sheet,
   useToast,
 } from '../components/ui.tsx';
@@ -41,15 +43,16 @@ import { REEXAM_MAX_PER_YEAR, REEXAM_STATUS_LABELS } from '../shared/validation.
 type Mode = 'flux' | 'registru';
 
 const STAGES: Array<{ id: 'all' | Status; label: string }> = [
-  { id: 'all', label: 'Toate etapele' },
-  { id: 'la_titular', label: 'La titular' },
-  { id: 'la_sme', label: 'La SME' },
-  { id: 'la_decan', label: 'La decan' },
+  { id: 'all', label: 'Toate' },
+  { id: 'la_titular', label: 'Titular' },
+  { id: 'la_sme', label: 'SME' },
+  { id: 'la_decan', label: 'Decan' },
 ];
 
-function formatDays(n: number): string {
-  if (n === 1) return '1 zi';
-  return n === 0 || (n % 100 > 0 && n % 100 < 20) ? `${n} zile` : `${n} de zile`;
+/** The word after a number of days: "1 zi", "5 zile", "22 de zile". */
+function daysWord(n: number): string {
+  if (n === 1) return 'zi';
+  return n === 0 || (n % 100 > 0 && n % 100 < 20) ? 'zile' : 'de zile';
 }
 
 /**
@@ -100,7 +103,7 @@ export function StaffReports({
   if (reportId) {
     const report = reports.find((r) => r.id === reportId);
     return (
-      <main className="mx-auto w-full max-w-2xl px-5 py-6 sm:py-10">
+      <main className="mx-auto w-full max-w-3xl px-5 pb-16 pt-4 sm:pt-8">
         <BackLink
           to={base}
           label={mode === 'flux' ? 'De rezolvat' : 'Registru'}
@@ -128,6 +131,7 @@ export function StaffReports({
 
   return (
     <Page
+      lead={mode === 'flux' ? 'Rapoarte' : 'Toate rapoartele'}
       title={mode === 'flux' ? 'De rezolvat' : 'Registru'}
       aside={
         <button
@@ -136,7 +140,7 @@ export function StaffReports({
           title="Reîmprospătează"
           disabled={loading}
           onClick={() => void reload()}
-          className="-mr-3 flex h-11 w-11 items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 cursor-pointer"
+          className={roundClass}
         >
           <RefreshCw
             className={`h-5 w-5 ${loading ? 'animate-spin' : ''}`}
@@ -147,22 +151,32 @@ export function StaffReports({
     >
       {mode === 'flux' ? (
         open.length > 0 && (
-          <select
+          <div
+            role="group"
             aria-label="Etapa"
-            className={`${inputClass} mb-5`}
-            value={stage}
-            onChange={(e) => setStage(e.target.value as 'all' | Status)}
+            className="mb-5 flex flex-wrap gap-1.5"
           >
             {STAGES.map(({ id, label }) => (
-              <option key={id} value={id}>
-                {label} (
-                {id === 'all'
-                  ? open.length
-                  : open.filter((r) => r.status === id).length}
-                )
-              </option>
+              <button
+                key={id}
+                type="button"
+                aria-pressed={stage === id}
+                onClick={() => setStage(id)}
+                className={`min-h-11 rounded-full px-3.5 text-sm font-medium transition-colors cursor-pointer sm:px-5 sm:text-base ${
+                  stage === id
+                    ? 'bg-brand text-on-brand'
+                    : 'bg-surface text-slate-700 hover:bg-raised'
+                }`}
+              >
+                {label}{' '}
+                <span className="tabular-nums opacity-70">
+                  {id === 'all'
+                    ? open.length
+                    : open.filter((r) => r.status === id).length}
+                </span>
+              </button>
             ))}
-          </select>
+          </div>
         )
       ) : (
         <div className="mb-5 space-y-3">
@@ -194,22 +208,31 @@ export function StaffReports({
         <EmptyState>
           {mode === 'flux' ? 'Nimic de rezolvat aici.' : 'Niciun raport găsit.'}
         </EmptyState>
+      ) : mode === 'flux' ? (
+        <ul className="space-y-3">
+          {list.map((r, index) => (
+            <li key={r.id}>
+              <QueueCard
+                report={r}
+                to={`${base}/${r.id}`}
+                warningDays={config.slaWarningDays}
+                first={index === 0}
+              />
+            </li>
+          ))}
+        </ul>
       ) : (
         <ul className={listClass}>
           {list.map((r) => (
             <li key={r.id}>
-              <ReportRow
-                report={r}
-                to={`${base}/${r.id}`}
-                warningDays={config.slaWarningDays}
-              />
+              <RegistryRow report={r} to={`${base}/${r.id}`} />
             </li>
           ))}
         </ul>
       )}
 
       {mode === 'registru' && reports.length > 0 && (
-        <Button variant="quiet" className="mt-4 -ml-5" onClick={exportCsv}>
+        <Button variant="quiet" className="mt-4" onClick={exportCsv}>
           <Download className="h-5 w-5" aria-hidden="true" />
           Descarcă registrul (Excel, CSV)
         </Button>
@@ -218,21 +241,84 @@ export function StaffReports({
   );
 }
 
-function ReportRow({
+/** A big number with a small caption: how long the report has been waiting. */
+function WaitingDays({
+  report,
+  soft,
+}: {
+  report: ReexaminationReport;
+  soft: string;
+}) {
+  const days = getDaysSinceSubmission(report.createdAt);
+  return (
+    <p>
+      <span className="block font-display text-3xl font-bold leading-none tabular-nums">
+        {days}
+      </span>
+      <span className={`mt-1 block whitespace-nowrap text-sm ${soft}`}>
+        {daysWord(days)} de la depunere
+      </span>
+    </p>
+  );
+}
+
+function LateTag() {
+  return (
+    <span className="inline-block rounded-full bg-amber-50 px-3 py-1 text-sm font-medium text-amber-800">
+      Întârziat
+    </span>
+  );
+}
+
+/** One report to solve. The first, which waits the longest, gets the colour. */
+function QueueCard({
   report,
   to,
   warningDays,
+  first,
 }: {
   report: ReexaminationReport;
   to: string;
   warningDays: number;
+  first: boolean;
 }) {
-  const days = getDaysSinceSubmission(report.createdAt);
-  const late = isReexamOpenStatus(report.status) && days >= warningDays;
+  const soft = first ? 'text-on-accent-soft' : 'text-slate-600';
+  return (
+    <Link
+      to={to}
+      className={`block rounded-2xl p-5 sm:p-6 ${
+        first ? 'bg-accent text-on-accent' : 'bg-surface'
+      }`}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <WaitingDays report={report} soft={soft} />
+        <CardArrow />
+      </div>
+      <p className="mt-6 break-words font-display text-xl font-bold leading-snug">
+        {report.studentFullName}
+      </p>
+      <p className={`mt-0.5 break-words text-base ${soft}`}>
+        {report.disciplines.map((d) => d.disciplineName).join(', ')}
+      </p>
+      <div className="mt-4 flex flex-wrap gap-1.5">
+        <ReexamStatus status={report.status} />
+        {getDaysSinceSubmission(report.createdAt) >= warningDays && <LateTag />}
+      </div>
+    </Link>
+  );
+}
+
+function RegistryRow({
+  report,
+  to,
+}: {
+  report: ReexaminationReport;
+  to: string;
+}) {
   return (
     <Link to={to} className="flex items-center gap-3 py-4">
       <span className="min-w-0 flex-1">
-        <span className="block break-words text-base font-medium">
+        <span className="block break-words font-display text-lg font-semibold leading-snug">
           {report.studentFullName}
         </span>
         <span className="mt-0.5 block break-words text-sm text-slate-600">
@@ -240,14 +326,10 @@ function ReportRow({
         </span>
         <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
           <ReexamStatus status={report.status} />
-          <span
-            className={`tabular-nums ${late ? 'font-medium text-amber-800' : ''}`}
-          >
-            {late
-              ? `așteaptă de ${formatDays(days)}`
-              : report.registrationNumber
-                ? `Nr. ${report.registrationNumber}`
-                : formatRomanianDate(report.createdAt)}
+          <span className="tabular-nums">
+            {report.registrationNumber
+              ? `Nr. ${report.registrationNumber}`
+              : formatRomanianDate(report.createdAt)}
           </span>
         </span>
       </span>
@@ -284,36 +366,36 @@ function StaffReport({
   const [justDecided, setJustDecided] = useState(false);
 
   const isOpen = isReexamOpenStatus(report.status);
-  const days = getDaysSinceSubmission(report.createdAt);
+  const late =
+    isOpen && getDaysSinceSubmission(report.createdAt) >= config.slaWarningDays;
   const singleDecision =
     report.status === 'la_sme' || report.status === 'la_decan';
 
   return (
     <article>
-      <h1 className="break-words text-2xl font-semibold tracking-tight">
-        {report.studentFullName}
-      </h1>
-      <p className="mt-1 text-base text-slate-600">
-        Anul {report.studyYear}, {report.specialization}
-      </p>
-      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600">
-        <ReexamStatus status={report.status} />
-        {isOpen && (
-          <span
-            className={`tabular-nums ${
-              days >= config.slaWarningDays ? 'font-medium text-amber-800' : ''
-            }`}
-          >
-            {days >= config.slaWarningDays
-              ? `Așteaptă de ${formatDays(days)}, din 30`
-              : days === 0
-                ? 'Depus azi'
-                : `Depus acum ${formatDays(days)}`}
-          </span>
-        )}
-      </div>
+      <header className="rounded-2xl bg-accent p-5 text-on-accent sm:p-6">
+        <div className="mb-8 flex items-start justify-between gap-3">
+          {isOpen ? (
+            <WaitingDays report={report} soft="text-on-accent-soft" />
+          ) : (
+            <p className="text-sm text-on-accent-soft">
+              Depus la {formatRomanianDate(report.createdAt)}
+            </p>
+          )}
+          <div className="flex flex-wrap justify-end gap-1.5">
+            {late && <LateTag />}
+            <ReexamStatus status={report.status} />
+          </div>
+        </div>
+        <h1 className="break-words text-3xl font-bold leading-tight tracking-tight">
+          {report.studentFullName}
+        </h1>
+        <p className="mt-1 text-base text-on-accent-soft">
+          Anul {report.studyYear}, {report.specialization}
+        </p>
+      </header>
 
-      <section className="mt-6">
+      <section className="mt-3">
         <h2 className="sr-only">Discipline</h2>
         <DisciplineList
           disciplines={report.disciplines}
@@ -345,22 +427,32 @@ function StaffReport({
             );
           }}
         />
-        <p className="mt-3 text-sm text-slate-600">
+        <p className="mt-3 px-5 text-sm text-slate-600 sm:px-6">
           {report.targetSession}
           {report.registrationNumber && `, nr. ${report.registrationNumber}`}.
           Înainte de acest raport: {report.yearlyCountAtSubmission} din{' '}
           {REEXAM_MAX_PER_YEAR} reexaminări folosite.
         </p>
         {report.studentNotes && (
-          <p className="mt-3 break-words text-base text-slate-700">
+          <p className="mt-3 break-words px-5 text-base text-slate-700 sm:px-6">
             Observația studentului: {report.studentNotes}
           </p>
         )}
       </section>
 
+      {singleDecision && (
+        <DecisionButtons
+          approveLabel={
+            report.status === 'la_sme' ? 'Avizează (SME)' : 'Aprobă'
+          }
+          onDecide={(verdict) => setPending({ verdict })}
+          className="mt-6"
+        />
+      )}
+
       {/* Right after a decision the next person has to be told. */}
       {justDecided && (
-        <section className="mt-8">
+        <section className="mt-3 rounded-2xl bg-surface p-5 sm:p-6">
           <h2 className="text-lg font-semibold">
             {NOTIFY_TITLE[report.status]}
           </h2>
@@ -368,7 +460,7 @@ function StaffReport({
         </section>
       )}
 
-      <div className="mt-6 rounded-2xl border border-slate-200 bg-surface px-4 sm:px-5">
+      <div className="mt-6 rounded-2xl bg-surface px-5 py-1 sm:px-6">
         <Disclosure title="Istoric">
           <p className="mb-4 break-words text-sm text-slate-600">
             {report.studentEmail}
@@ -388,17 +480,6 @@ function StaffReport({
           </Disclosure>
         )}
       </div>
-
-      {singleDecision && (
-        <div className="sticky bottom-0 -mx-5 mt-6 bg-canvas px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
-          <DecisionButtons
-            approveLabel={
-              report.status === 'la_sme' ? 'Avizează (SME)' : 'Aprobă'
-            }
-            onDecide={(verdict) => setPending({ verdict })}
-          />
-        </div>
-      )}
 
       {justDecided && nextId && !singleDecision && (
         <Button
@@ -439,13 +520,13 @@ function DecisionButtons({
     <div className={`flex gap-3 ${className}`}>
       <Button
         variant="secondary"
-        className="flex-1 text-red-700! sm:flex-none"
+        className="flex-1 text-red-700! sm:flex-none sm:px-10"
         onClick={() => onDecide('respins')}
       >
         Respinge
       </Button>
       <Button
-        className="flex-1 sm:flex-none"
+        className="flex-1 sm:flex-none sm:px-10"
         onClick={() => onDecide('aprobat')}
       >
         {approveLabel}

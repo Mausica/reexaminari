@@ -9,6 +9,7 @@ import {
   buttonClass,
   Disclosure,
   EmptyState,
+  listClass,
   Notice,
   Page,
 } from '../components/ui.tsx';
@@ -66,29 +67,36 @@ function MyReports() {
 
   return (
     <Page
-      title="Rapoartele mele"
+      lead="Rapoartele mele de"
+      title="Reexaminare"
       back={
         user?.role === 'student'
           ? undefined
           : { to: '/reexaminare/setari', label: 'Setări' }
       }
     >
-      <p className="-mt-4 mb-5 text-base text-slate-600">
-        {used} din {REEXAM_MAX_PER_YEAR} reexaminări folosite în{' '}
-        {config.academicYear}
-      </p>
-      <Link
-        to="/reexaminare/nou"
-        className={buttonClass('primary', 'w-full sm:w-auto')}
-      >
-        <Plus className="h-5 w-5" aria-hidden="true" />
-        Raport nou
-      </Link>
+      <section className="rounded-2xl bg-accent p-5 text-on-accent sm:p-6">
+        <p>
+          <span className="block font-display text-4xl font-bold leading-none tabular-nums">
+            {used} din {REEXAM_MAX_PER_YEAR}
+          </span>
+          <span className="mt-1.5 block text-base text-on-accent-soft">
+            reexaminări folosite în {config.academicYear}
+          </span>
+        </p>
+        <Link
+          to="/reexaminare/nou"
+          className={buttonClass('primary', 'mt-8 w-full sm:w-auto')}
+        >
+          <Plus className="h-5 w-5" aria-hidden="true" />
+          Raport nou
+        </Link>
+      </section>
 
       {reports.length === 0 ? (
         <EmptyState>Nu ai depus încă niciun raport.</EmptyState>
       ) : (
-        <ul className="mt-6 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-surface px-4 sm:px-5">
+        <ul className={`mt-3 ${listClass}`}>
           {reports.map((r) => (
             <li key={r.id}>
               <Link
@@ -96,10 +104,10 @@ function MyReports() {
                 className="flex items-center gap-3 py-4"
               >
                 <span className="min-w-0 flex-1">
-                  <span className="block break-words text-base font-medium">
+                  <span className="block break-words font-display text-lg font-semibold leading-snug">
                     {r.disciplines.map((d) => d.disciplineName).join(', ')}
                   </span>
-                  <span className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500">
+                  <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
                     <ReexamStatus status={r.status} />
                     <span className="tabular-nums">
                       {formatRomanianDate(r.createdAt)}
@@ -121,17 +129,19 @@ function MyReports() {
 
 function MyReport({ report }: { report: ReexaminationReport }) {
   return (
-    <main className="mx-auto w-full max-w-2xl px-5 py-6 sm:py-10">
+    <main className="mx-auto w-full max-w-3xl px-5 pb-16 pt-4 sm:pt-8">
       <BackLink to="/reexaminare" label="Rapoarte" />
-      <h1 className="text-2xl font-semibold tracking-tight">
-        {report.registrationNumber
-          ? `Raport nr. ${report.registrationNumber}`
-          : 'Raport de reexaminare'}
-      </h1>
-      <p className="mb-3 mt-1 text-base text-slate-600">
-        {report.targetSession}
-      </p>
-      <ReexamStatus status={report.status} />
+      <header className="rounded-2xl bg-accent p-5 text-on-accent sm:p-6">
+        <ReexamStatus status={report.status} />
+        <h1 className="mt-8 break-words text-3xl font-bold leading-tight tracking-tight">
+          {report.registrationNumber
+            ? `Raport nr. ${report.registrationNumber}`
+            : 'Raport de reexaminare'}
+        </h1>
+        <p className="mt-1 text-base text-on-accent-soft">
+          {report.targetSession}
+        </p>
+      </header>
 
       {report.status === 'respins_automat' && (
         <div className="mt-5">
@@ -144,7 +154,7 @@ function MyReport({ report }: { report: ReexaminationReport }) {
 
       <section className="mt-8">
         <h2 className="mb-4 text-lg font-semibold">Unde se află</h2>
-        <div className="rounded-2xl border border-slate-200 bg-surface p-4 sm:p-5">
+        <div className="rounded-2xl bg-surface p-5 sm:p-6">
           <ReexamTimeline report={report} />
         </div>
       </section>
@@ -163,7 +173,7 @@ function MyReport({ report }: { report: ReexaminationReport }) {
         )}
       </section>
 
-      <div className="mt-6 rounded-2xl border border-slate-200 bg-surface px-4 sm:px-5">
+      <div className="mt-6 rounded-2xl bg-surface px-5 py-1 sm:px-6">
         <Disclosure title="Document">
           <div className="mb-3">
             <PdfButton report={report} />

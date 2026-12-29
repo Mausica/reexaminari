@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react';
-import { Moon, Sun, type LucideIcon } from 'lucide-react';
-import { Link } from '../lib/router.tsx';
+import { useEffect, useState, type ReactNode } from 'react';
+import { LogOut, Menu, Moon, Sun, X, type LucideIcon } from 'lucide-react';
+import { Link, useRouter } from '../lib/router.tsx';
 import { useTheme } from '../lib/theme.ts';
+import { roundClass } from './ui.tsx';
 
 export interface NavItem {
   label: string;
@@ -12,118 +13,162 @@ export interface NavItem {
 }
 
 /**
- * Phones: slim header and a tab bar within thumb reach.
- * Computers: the same destinations sit in the header.
- * `focused` hides the tab bar on pages that have their own main action.
+ * A website header that scrolls away with the page.
+ * Computers: the destinations are pills. Phones: one menu button opens them.
  */
 export function AppShell({
   navItems = [],
   homeHref = '/',
-  focused = false,
   onLogout,
   children,
 }: {
   navItems?: NavItem[];
   homeHref?: string;
-  focused?: boolean;
   onLogout?: () => void;
   children: ReactNode;
 }) {
-  const showTabs = navItems.length > 0 && !focused;
+  const { path } = useRouter();
   const { theme, toggle } = useTheme();
+  const [menuOpen, setMenuOpen] = useState(false);
   const themeLabel = theme === 'dark' ? 'Mod luminos' : 'Mod întunecat';
+  const ThemeIcon = theme === 'dark' ? Sun : Moon;
+  const hasMenu = navItems.length > 0 || Boolean(onLogout);
+
+  useEffect(() => setMenuOpen(false), [path]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
+
+  const menuRow =
+    'flex min-h-14 w-full items-center gap-4 rounded-full px-5 text-lg cursor-pointer';
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-30 border-b-2 border-gold bg-band text-white">
-        <div className="mx-auto flex h-16 max-w-2xl items-center gap-5 px-5">
-          <Link to={homeHref} className="flex items-center gap-3">
-            <img
-              src="/assets/stema-afahc.svg"
-              alt=""
-              className="h-11 w-auto"
-            />
-            <span className="leading-tight">
-              <span className="block text-base font-semibold">Reexaminări</span>
-              <span className="block text-xs text-white/75">AFAHC, FSSA</span>
-            </span>
-          </Link>
-          <nav aria-label="Navigare" className="hidden flex-1 gap-1 self-stretch md:flex">
+    <div className="min-h-dvh">
+      <header className="relative z-30 mx-auto flex max-w-3xl items-center gap-3 px-5 py-4 sm:py-6">
+        <Link
+          to={homeHref}
+          className="flex items-center gap-3 font-display text-lg font-bold"
+        >
+          <img src="/assets/stema-afahc.svg" alt="" className="h-12 w-auto" />
+          Reexaminări
+        </Link>
+
+        {navItems.length > 0 && (
+          <nav aria-label="Navigare" className="mx-auto hidden gap-1.5 md:flex">
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 to={item.href}
                 aria-current={item.active ? 'page' : undefined}
-                className={`-mb-0.5 flex items-center border-b-2 px-3 text-base ${
+                className={`flex min-h-12 items-center rounded-full px-5 text-base font-medium transition-colors ${
                   item.active
-                    ? 'border-gold bg-white/10 font-medium text-white'
-                    : 'border-transparent text-white/75 hover:text-white'
+                    ? 'bg-brand text-on-brand'
+                    : 'bg-surface text-slate-700 hover:bg-raised'
                 }`}
               >
                 {item.label}
                 {item.count ? (
-                  <span className="ml-2 tabular-nums text-gold">
+                  <span className="ml-2 tabular-nums opacity-70">
                     {item.count}
                   </span>
                 ) : null}
               </Link>
             ))}
           </nav>
+        )}
+
+        <div
+          className={`gap-1.5 ${navItems.length > 0 ? '' : 'ml-auto'} ${
+            hasMenu ? 'hidden md:flex' : 'flex'
+          }`}
+        >
           <button
             type="button"
             onClick={toggle}
             aria-label={themeLabel}
             title={themeLabel}
-            className="-mr-3 ml-auto flex h-11 w-11 items-center justify-center text-white/75 hover:text-white cursor-pointer"
+            className={roundClass}
           >
-            {theme === 'dark' ? (
-              <Sun className="h-5 w-5" aria-hidden="true" />
-            ) : (
-              <Moon className="h-5 w-5" aria-hidden="true" />
-            )}
+            <ThemeIcon className="h-5 w-5" aria-hidden="true" />
           </button>
           {onLogout && (
             <button
               type="button"
               onClick={onLogout}
-              className="-mr-2 min-h-11 px-2 text-base text-white/75 hover:text-white cursor-pointer"
+              aria-label="Ieșire"
+              title="Ieșire"
+              className={roundClass}
             >
-              Ieșire
+              <LogOut className="h-5 w-5" aria-hidden="true" />
             </button>
           )}
         </div>
+
+        {hasMenu && (
+          <button
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-label={menuOpen ? 'Închide meniul' : 'Meniu'}
+            aria-expanded={menuOpen}
+            className={`ml-auto md:hidden ${roundClass}`}
+          >
+            {menuOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
+          </button>
+        )}
+
+        {menuOpen && (
+          <>
+            <div
+              className="fixed inset-0 -z-10 bg-black/30 md:hidden"
+              onClick={() => setMenuOpen(false)}
+            />
+            <nav
+              aria-label="Meniu"
+              className="absolute inset-x-5 top-full rounded-2xl bg-surface p-3 md:hidden"
+            >
+              {navItems.map(({ href, label, Icon, active, count }) => (
+                <Link
+                  key={href}
+                  to={href}
+                  onClick={() => setMenuOpen(false)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`${menuRow} ${
+                    active ? 'bg-brand font-medium text-on-brand' : ''
+                  }`}
+                >
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                  {label}
+                  {count ? (
+                    <span className="ml-auto tabular-nums">{count}</span>
+                  ) : null}
+                </Link>
+              ))}
+              <button type="button" onClick={toggle} className={menuRow}>
+                <ThemeIcon className="h-5 w-5" aria-hidden="true" />
+                {themeLabel}
+              </button>
+              {onLogout && (
+                <button type="button" onClick={onLogout} className={menuRow}>
+                  <LogOut className="h-5 w-5" aria-hidden="true" />
+                  Ieșire
+                </button>
+              )}
+            </nav>
+          </>
+        )}
       </header>
 
-      <div className={`flex-1 ${showTabs ? 'pb-20 md:pb-0' : ''}`}>
-        {children}
-      </div>
-
-      {showTabs && (
-        <nav
-          aria-label="Navigare"
-          className="fixed inset-x-0 bottom-0 z-30 flex border-t border-slate-300 bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
-        >
-          {navItems.map(({ href, label, Icon, active, count }) => (
-            <Link
-              key={href}
-              to={href}
-              aria-current={active ? 'page' : undefined}
-              className={`relative flex min-h-16 flex-1 flex-col items-center justify-center gap-1 border-t-2 text-xs ${
-                active ? 'border-brand font-semibold text-brand'
-                  : 'border-transparent text-slate-600'
-              }`}
-            >
-              <Icon className="h-6 w-6" aria-hidden="true" />
-              {label}
-              {count ? (
-                <span className="absolute left-1/2 top-1 ml-2 min-w-5 rounded-full bg-brand px-1.5 text-center text-xs font-semibold leading-5 text-on-brand tabular-nums">
-                  {count}
-                </span>
-              ) : null}
-            </Link>
-          ))}
-        </nav>
-      )}
+      {children}
     </div>
   );
 }

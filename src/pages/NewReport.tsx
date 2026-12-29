@@ -606,7 +606,7 @@ export function SignReport({ draft, onDraft }: StepProps) {
 
         <OverLimit count={items.length} />
 
-        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-surface p-4">
+        <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-surface p-5">
           <input
             type="checkbox"
             checked={accepted}

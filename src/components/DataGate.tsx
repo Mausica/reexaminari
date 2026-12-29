@@ -10,7 +10,7 @@ export function DataGate({ children }: { children: ReactNode }) {
   return (
     <>
       {error && (
-        <div className="mx-auto max-w-2xl space-y-3 px-5 pt-6">
+        <div className="mx-auto max-w-3xl space-y-3 px-5 pt-6">
           <Notice tone="error">{error}</Notice>
           <Button variant="secondary" onClick={() => void reload()}>
             Încearcă din nou

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Notice } from '../components/ui.tsx';
+import { Button, Heading, Notice } from '../components/ui.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
 import { friendlyError } from '../lib/errors.ts';
 
@@ -20,23 +20,23 @@ export function AuthPage() {
   };
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-8 px-6 py-10">
-      <div className="text-center">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-7 px-5 py-8">
+      <div className="rounded-2xl bg-accent px-6 py-12 text-center text-on-accent">
         <img
           src="/assets/stema-afahc.svg"
           alt="Stema Academiei Forțelor Aeriene „Henri Coandă”"
-          className="mx-auto h-28 w-auto"
+          className="mx-auto h-40 w-auto"
         />
-        <p className="mt-5 text-sm leading-snug text-slate-600">
+        <p className="mt-6 text-sm leading-snug text-on-accent-soft">
           Academia Forțelor Aeriene „Henri Coandă”
           <br />
           Facultatea de Sisteme și Securitate Aeriană
         </p>
-        <h1 className="mt-6 text-3xl font-semibold tracking-tight">
-          Reexaminări
-        </h1>
-        <p className="mt-2 text-base text-slate-600">
-          Raportul pentru mărirea notei, depus și avizat online.
+      </div>
+      <div>
+        <Heading lead="Raportul tău de" title="Reexaminare" />
+        <p className="mt-3 text-base text-slate-600">
+          Pentru mărirea notei, depus și avizat online.
         </p>
       </div>
 

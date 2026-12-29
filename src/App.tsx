@@ -89,10 +89,6 @@ function StudentPages({ path }: { path: string }) {
     <AppShell
       navItems={navItems}
       homeHref={isStudent ? '/reexaminare' : '/reexaminare/flux'}
-      focused={
-        path.startsWith('/reexaminare/nou') ||
-        path.startsWith('/reexaminare/raport/')
-      }
       onLogout={onLogout}
     >
       <DataGate>
@@ -146,7 +142,6 @@ function StaffPages({ path }: { path: string }) {
     <AppShell
       navItems={navItems}
       homeHref="/reexaminare/flux"
-      focused={Boolean(detail)}
       onLogout={onLogout}
     >
       <DataGate>

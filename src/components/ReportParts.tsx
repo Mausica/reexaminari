@@ -58,7 +58,7 @@ export function DisciplineList({
         const decision = DECISION[d.titularDecision];
         return (
           <li key={`${d.disciplineId}-${index}`} className="py-4">
-            <p className="break-words text-base font-medium">
+            <p className="break-words font-display text-lg font-semibold leading-snug">
               {d.disciplineName}
             </p>
             <p className="mt-1 text-base tabular-nums text-slate-700">

@@ -19,7 +19,7 @@ export function ReexamStatus({ status }: { status: Status }) {
   const { label, tone } = STATUS[status];
   return (
     <span
-      className={`inline-block whitespace-nowrap rounded-lg px-2 py-0.5 text-sm font-medium ${tone}`}
+      className={`inline-block whitespace-nowrap rounded-full px-3 py-1 text-sm font-medium ${tone}`}
     >
       {label}
     </span>
