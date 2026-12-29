@@ -88,7 +88,7 @@ function MyReports() {
       {reports.length === 0 ? (
         <EmptyState>Nu ai depus încă niciun raport.</EmptyState>
       ) : (
-        <ul className="mt-6 divide-y divide-slate-200 rounded-2xl bg-surface px-4 sm:px-5">
+        <ul className="mt-6 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-surface px-4 sm:px-5">
           {reports.map((r) => (
             <li key={r.id}>
               <Link
@@ -144,7 +144,7 @@ function MyReport({ report }: { report: ReexaminationReport }) {
 
       <section className="mt-8">
         <h2 className="mb-4 text-lg font-semibold">Unde se află</h2>
-        <div className="rounded-2xl bg-surface p-4 sm:p-5">
+        <div className="rounded-2xl border border-slate-200 bg-surface p-4 sm:p-5">
           <ReexamTimeline report={report} />
         </div>
       </section>
@@ -163,7 +163,7 @@ function MyReport({ report }: { report: ReexaminationReport }) {
         )}
       </section>
 
-      <div className="mt-6 rounded-2xl bg-surface px-4 sm:px-5">
+      <div className="mt-6 rounded-2xl border border-slate-200 bg-surface px-4 sm:px-5">
         <Disclosure title="Document">
           <div className="mb-3">
             <PdfButton report={report} />

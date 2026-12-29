@@ -30,7 +30,7 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       return (
         <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6">
-          <div className="max-w-md w-full bg-white border border-slate-200 rounded-xl p-6 space-y-4 text-center">
+          <div className="max-w-md w-full bg-surface border border-slate-200 rounded-xl p-6 space-y-4 text-center">
             <h2 className="text-lg font-semibold text-slate-900">
               Eroare de aplicație
             </h2>

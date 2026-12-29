@@ -27,6 +27,11 @@ export function AuthPage() {
           alt="Stema Academiei Forțelor Aeriene „Henri Coandă”"
           className="mx-auto h-28 w-auto"
         />
+        <p className="mt-5 text-sm leading-snug text-slate-600">
+          Academia Forțelor Aeriene „Henri Coandă”
+          <br />
+          Facultatea de Sisteme și Securitate Aeriană
+        </p>
         <h1 className="mt-6 text-3xl font-semibold tracking-tight">
           Reexaminări
         </h1>
