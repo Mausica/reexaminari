@@ -165,6 +165,37 @@
     background-position: right 1rem center;
   }
 
+  input[type="checkbox"] {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 1.5px solid var(--color-slate-400);
+    border-radius: 0.4375rem;
+    background: var(--color-raised);
+  }
+
+  input[type="checkbox"]:checked {
+    border-color: var(--color-brand);
+    background: var(--color-brand);
+  }
+
+  input[type="checkbox"]:checked::before {
+    content: "";
+    width: 0.875rem;
+    height: 0.875rem;
+    background: var(--color-on-brand);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.500 7.500 3 3 6-6.500'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  /* Windows high contrast drops the colours above, so it gets the native box. */
+  @media (forced-colors: active) {
+    input[type="checkbox"] {
+      appearance: auto;
+    }
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-brand);
     outline-offset: 2px;

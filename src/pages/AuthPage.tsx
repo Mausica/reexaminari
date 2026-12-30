@@ -31,13 +31,13 @@ export function AuthPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-6xl flex-col p-3 sm:p-5 lg:justify-center">
       <div className="relative flex flex-1 flex-col gap-3 lg:grid lg:flex-none lg:grid-cols-2">
-        <section className="relief flex flex-1 flex-col items-center justify-center rounded-2xl bg-accent px-6 py-8 text-center text-on-accent lg:min-h-[38rem] lg:py-12">
+        <section className="relief flex flex-1 flex-col items-center justify-center rounded-2xl bg-accent px-6 py-5 text-center text-on-accent lg:min-h-[38rem] lg:py-12">
           <img
             src="/assets/stema-afahc.svg"
             alt="Stema Academiei Forțelor Aeriene „Henri Coandă”"
-            className="h-[20dvh] min-h-28 w-auto sm:h-[26dvh] lg:h-72"
+            className="h-[15dvh] min-h-20 w-auto sm:h-[26dvh] lg:h-72"
           />
-          <p className="mt-6 font-display text-lg font-semibold leading-snug text-balance lg:mt-10 lg:text-xl">
+          <p className="mt-3 font-display text-lg font-semibold leading-snug text-balance lg:mt-10 lg:text-xl">
             Academia Forțelor Aeriene „Henri Coandă”
           </p>
           <p className="mt-1 text-sm text-on-accent-soft lg:text-base">
@@ -45,14 +45,14 @@ export function AuthPage() {
           </p>
         </section>
 
-        <section className="flex flex-col rounded-2xl bg-surface p-6 sm:p-10">
+        <section className="flex flex-col rounded-2xl bg-surface p-5 sm:p-10">
           <Heading lead="Raportul tău de" title="Reexaminare" />
-          <p className="mt-4 max-w-sm text-base text-slate-600 lg:text-lg">
+          <p className="mt-3 max-w-sm text-base text-slate-600 lg:text-lg">
             Ceri mărirea notei, semnezi cu contul academiei și vezi aici când
             este avizat.
           </p>
 
-          <div className="mt-auto pt-10">
+          <div className="mt-auto pt-6 sm:pt-10">
             {authError && (
               <div className="mb-4">
                 <Notice tone="error">
