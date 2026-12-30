@@ -267,7 +267,7 @@ function DecisionButtons({
     <div className={`flex gap-3 ${className}`}>
       <Button
         variant="secondary"
-        className="flex-1 text-red-700!"
+        className="flex-1 text-reject!"
         onClick={() => onDecide('respins')}
       >
         Respinge

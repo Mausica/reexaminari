@@ -24,6 +24,16 @@
   --color-stage-decan: #d3cce1;
   --color-stage-approved: #c5e0cf;
   --color-stage-rejected: #ebcbc8;
+  /* The same on small labels, where the dark theme needs its own values */
+  --color-chip-titular: #e4d9c1;
+  --color-chip-sme: #c1d3e6;
+  --color-chip-decan: #d3cce1;
+  --color-chip-approved: #c5e0cf;
+  --color-chip-rejected: #ebcbc8;
+  --color-on-chip-approved: #121316;
+  --color-done: #2f6e52;
+  --color-on-done: #ffffff;
+  --color-reject: #a11212;
   /* Greys that get lighter with each layer: page, section, control. The page
      is clearly darker than a section, so every section has a visible edge. */
   --color-canvas: #bfc3c9;
@@ -66,51 +76,59 @@
   font-display: swap;
 }
 
-/* The same names with evening values, so pages need no dark variants. A cool
-   graphite in even steps: page, section, control. What is active is steel blue
-   instead of white, which would glare on a dark screen. */
+/* The same names with evening values, so pages need no dark variants. Black,
+   white and plain greys: every layer is one step lighter, what is active is
+   the colour of paper. Colour is left only for approved, rejected and errors. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-canvas: #0c0f12;
-  --color-surface: #20252b;
-  --color-raised: #303740;
-  --color-brand: #b0c0d1;
-  --color-brand-dark: #c5d3e2;
-  --color-on-brand: #10171f;
-  --color-accent: #35485c;
-  --color-on-accent: #edf1f5;
-  --color-on-accent-soft: #c4d0dc;
-  /* All five equally dark and equally strong */
-  --color-stage-titular: #52482e;
-  --color-stage-sme: #324b65;
-  --color-stage-decan: #4b4461;
-  --color-stage-approved: #315140;
-  --color-stage-rejected: #633939;
-  --color-danger: #a83a37;
-  --color-danger-dark: #bb4743;
-  --color-toast: #3b4552;
-  --color-slate-50: #3e4650;
-  --color-slate-100: #353c46;
-  --color-slate-200: #3d444e;
-  --color-slate-300: #5f6a77;
-  --color-slate-400: #a2aab4;
-  --color-slate-500: #a7afb8;
-  --color-slate-600: #b8bec7;
-  --color-slate-700: #ccd1d9;
-  --color-slate-900: #e6eaee;
-  --color-emerald-50: #1b3a2d;
-  --color-red-50: #44272a;
-  --color-red-600: #b8433e;
-  --color-red-700: #f0a6a3;
-  --color-red-800: #f5bab7;
-  --color-red-900: #f5c8c6;
-  --color-amber-50: #453a20;
-  --color-amber-800: #ebc684;
-  --color-amber-900: #ebc684;
-  --color-amber-950: #f0d9ab;
-  --color-emerald-700: #86d0ab;
-  --color-emerald-800: #86d0ab;
-  --relief-opacity: 0.07;
+  --color-canvas: #0a0a0a;
+  --color-surface: #191919;
+  --color-raised: #282828;
+  --color-brand: #dedede;
+  --color-brand-dark: #ffffff;
+  --color-on-brand: #0a0a0a;
+  --color-accent: #303030;
+  --color-on-accent: #ffffff;
+  --color-on-accent-soft: #bdbdbd;
+  /* Large areas stay grey; a label gets lighter the further a report is */
+  --color-stage-titular: #191919;
+  --color-stage-sme: #191919;
+  --color-stage-decan: #191919;
+  --color-stage-approved: #191919;
+  --color-stage-rejected: #191919;
+  --color-chip-titular: #2e2e2e;
+  --color-chip-sme: #414141;
+  --color-chip-decan: #565656;
+  --color-chip-approved: #dedede;
+  --color-chip-rejected: #0a0a0a;
+  --color-on-chip-approved: #0a0a0a;
+  --color-done: #dedede;
+  --color-on-done: #0a0a0a;
+  --color-reject: #f5f5f5;
+  --color-danger: #9c3632;
+  --color-danger-dark: #ae403b;
+  --color-toast: #363636;
+  --color-slate-50: #333333;
+  --color-slate-100: #242424;
+  --color-slate-200: #353535;
+  --color-slate-300: #5a5a5a;
+  --color-slate-400: #9a9a9a;
+  --color-slate-500: #a3a3a3;
+  --color-slate-600: #b3b3b3;
+  --color-slate-700: #cfcfcf;
+  --color-slate-900: #f5f5f5;
+  --color-emerald-50: #282828;
+  --color-red-50: #2f2222;
+  --color-red-600: #a83f3a;
+  --color-red-700: #ee9d98;
+  --color-red-800: #f3b3af;
+  --color-red-900: #f3c0bd;
+  --color-amber-50: #4a4a4a;
+  --color-amber-800: #ffffff;
+  --color-amber-900: #ffffff;
+  --color-amber-950: #ffffff;
+  --color-emerald-700: #7fc792;
+  --color-emerald-800: #7fc792;
 }
 
 @layer base {
@@ -170,7 +188,7 @@
   inset: 0;
   z-index: -1;
   background: currentColor;
-  opacity: var(--relief-opacity, 0.14);
+  opacity: 0.14;
   -webkit-mask: url("/assets/relief.svg") center / cover;
   mask: url("/assets/relief.svg") center / cover;
 }
@@ -196,24 +214,33 @@
   background: rgb(15 16 18 / 0.5);
 }
 
-/* In the evening a window needs an edge, and the paper is a little dimmer. The
-   print and the PDF stay white. */
+/* In the evening the contour lines fade out towards the text, a window needs an
+   edge, and the paper is a little dimmer. The print and the PDF stay white. */
 @media screen {
   :root[data-theme="dark"] {
+    .relief::before {
+      opacity: 0.12;
+      mask:
+        url("/assets/relief.svg") center / cover,
+        linear-gradient(to left, #000 10%, transparent 80%);
+      mask-composite: intersect;
+    }
+
     .sheet {
       border: 1px solid var(--color-slate-300);
     }
 
     .sheet::backdrop {
-      background: rgb(4 6 8 / 0.7);
+      background: rgb(0 0 0 / 0.66);
+      backdrop-filter: blur(10px);
     }
 
     .a4-print-sheet {
-      filter: brightness(0.9);
+      filter: brightness(0.87);
     }
 
     select {
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23a1a8b2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23a3a3a3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
     }
   }
 }

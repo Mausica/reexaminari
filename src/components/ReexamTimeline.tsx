@@ -111,7 +111,7 @@ function buildSteps(report: ReexaminationReport): Step[] {
 }
 
 const MARKER: Record<StepState, string> = {
-  done: 'bg-emerald-600 text-white',
+  done: 'bg-done text-on-done',
   rejected: 'bg-red-600 text-white',
   current: 'border-2 border-brand bg-surface',
   pending: 'border-2 border-slate-300 bg-surface',
