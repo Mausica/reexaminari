@@ -38,6 +38,9 @@
   --color-slate-600: #3f434a;
   --color-slate-700: #2f3237;
   --color-slate-900: #121316;
+  --color-danger: #a11212;
+  --color-danger-dark: #860e0e;
+  --color-toast: #2c2e32;
   --color-red-50: #f2dada;
   --color-red-700: #a11212;
   --color-red-800: #860e0e;
@@ -63,43 +66,51 @@
   font-display: swap;
 }
 
-/* The same names with evening values, so pages need no dark variants. */
+/* The same names with evening values, so pages need no dark variants. A cool
+   graphite in even steps: page, section, control. What is active is steel blue
+   instead of white, which would glare on a dark screen. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-canvas: #0b0c0e;
-  --color-surface: #1f2124;
-  --color-raised: #313439;
-  --color-brand: #e3e5e8;
-  --color-brand-dark: #cdd0d5;
-  --color-on-brand: #141518;
-  --color-accent: #364a5e;
+  --color-canvas: #0c0f12;
+  --color-surface: #20252b;
+  --color-raised: #303740;
+  --color-brand: #b0c0d1;
+  --color-brand-dark: #c5d3e2;
+  --color-on-brand: #10171f;
+  --color-accent: #35485c;
   --color-on-accent: #edf1f5;
   --color-on-accent-soft: #c4d0dc;
-  --color-stage-titular: #4a4130;
-  --color-stage-sme: #2b405a;
-  --color-stage-decan: #403a54;
-  --color-stage-approved: #1f4432;
-  --color-stage-rejected: #572b2d;
-  --color-slate-50: #3d4046;
-  --color-slate-100: #34373c;
-  --color-slate-200: #36393e;
-  --color-slate-300: #50545b;
-  --color-slate-400: #989ca3;
-  --color-slate-500: #a1a5ac;
-  --color-slate-600: #b4b7bd;
-  --color-slate-700: #c7cacf;
-  --color-slate-900: #e6e8eb;
-  --color-emerald-50: #1a3529;
-  --color-red-50: #3a2226;
-  --color-red-700: #eda1a1;
-  --color-red-800: #f3b5b5;
-  --color-red-900: #f3c4c4;
-  --color-amber-50: #352c1b;
-  --color-amber-800: #e3bd7a;
-  --color-amber-900: #e3bd7a;
-  --color-amber-950: #ecd3a4;
-  --color-emerald-700: #83cfa9;
-  --color-emerald-800: #83cfa9;
+  /* All five equally dark and equally strong */
+  --color-stage-titular: #52482e;
+  --color-stage-sme: #324b65;
+  --color-stage-decan: #4b4461;
+  --color-stage-approved: #315140;
+  --color-stage-rejected: #633939;
+  --color-danger: #a83a37;
+  --color-danger-dark: #bb4743;
+  --color-toast: #3b4552;
+  --color-slate-50: #3e4650;
+  --color-slate-100: #353c46;
+  --color-slate-200: #3d444e;
+  --color-slate-300: #5f6a77;
+  --color-slate-400: #a2aab4;
+  --color-slate-500: #a7afb8;
+  --color-slate-600: #b8bec7;
+  --color-slate-700: #ccd1d9;
+  --color-slate-900: #e6eaee;
+  --color-emerald-50: #1b3a2d;
+  --color-red-50: #44272a;
+  --color-red-600: #b8433e;
+  --color-red-700: #f0a6a3;
+  --color-red-800: #f5bab7;
+  --color-red-900: #f5c8c6;
+  --color-amber-50: #453a20;
+  --color-amber-800: #ebc684;
+  --color-amber-900: #ebc684;
+  --color-amber-950: #f0d9ab;
+  --color-emerald-700: #86d0ab;
+  --color-emerald-800: #86d0ab;
+  --relief-opacity: 0.07;
 }
 
 @layer base {
@@ -159,7 +170,7 @@
   inset: 0;
   z-index: -1;
   background: currentColor;
-  opacity: 0.14;
+  opacity: var(--relief-opacity, 0.14);
   -webkit-mask: url("/assets/relief.svg") center / cover;
   mask: url("/assets/relief.svg") center / cover;
 }
@@ -183,6 +194,28 @@
 
 .sheet::backdrop {
   background: rgb(15 16 18 / 0.5);
+}
+
+/* In the evening a window needs an edge, and the paper is a little dimmer. The
+   print and the PDF stay white. */
+@media screen {
+  :root[data-theme="dark"] {
+    .sheet {
+      border: 1px solid var(--color-slate-300);
+    }
+
+    .sheet::backdrop {
+      background: rgb(4 6 8 / 0.7);
+    }
+
+    .a4-print-sheet {
+      filter: brightness(0.9);
+    }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23a1a8b2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
+    }
+  }
 }
 
 /* Prints the official document alone. The sheet has its own margins. */

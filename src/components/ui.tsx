@@ -19,7 +19,7 @@ const VARIANTS: Record<Variant, string> = {
   primary: 'bg-brand text-on-brand hover:bg-brand-dark',
   secondary:
     'border border-slate-300 bg-raised text-slate-900 hover:bg-slate-50',
-  danger: 'bg-red-700 text-on-brand hover:bg-red-800',
+  danger: 'bg-danger text-white hover:bg-danger-dark',
   quiet: 'text-brand hover:bg-slate-100',
 };
 
@@ -297,7 +297,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toast && (
           <p
             key={toast.id}
-            className="max-w-md rounded-xl bg-[#2c2e32] px-5 py-3 text-base text-white shadow-lg"
+            className="max-w-md rounded-xl bg-toast px-5 py-3 text-base text-white shadow-lg"
           >
             {toast.message}
           </p>
