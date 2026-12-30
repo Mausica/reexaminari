@@ -13,7 +13,7 @@ import { Link, useRouter } from '../lib/router.tsx';
 
 /* ---------- Buttons ---------- */
 
-type Variant = 'primary' | 'secondary' | 'danger' | 'quiet';
+type Variant = 'primary' | 'secondary' | 'danger' | 'quiet' | 'onDark';
 
 const VARIANTS: Record<Variant, string> = {
   primary: 'bg-brand text-on-brand hover:bg-brand-dark',
@@ -21,6 +21,8 @@ const VARIANTS: Record<Variant, string> = {
     'border border-slate-300 bg-raised text-slate-900 hover:bg-slate-50',
   danger: 'bg-danger text-white hover:bg-danger-dark',
   quiet: 'text-brand hover:bg-slate-100',
+  // For a band that is dark in both themes.
+  onDark: 'bg-paper text-band hover:bg-white',
 };
 
 export function buttonClass(variant: Variant = 'primary', extra = ''): string {
@@ -111,7 +113,7 @@ export function Section({
 /** Two lines, the second one stronger. */
 export function Heading({ lead, title }: { lead?: string; title: string }) {
   return (
-    <h1 className="min-w-0 break-words text-3xl leading-tight sm:text-4xl sm:leading-tight">
+    <h1 className="title-lg min-w-0 break-words text-3xl leading-tight sm:text-4xl sm:leading-tight">
       {lead && <span className="block font-normal">{lead}</span>}
       <span className="block font-semibold">{title}</span>
     </h1>
@@ -183,7 +185,7 @@ export function TileLink({
   return (
     <Link
       to={to}
-      className="flex items-center gap-3 rounded-2xl bg-surface p-5 transition-colors hover:bg-raised sm:p-6"
+      className="fill-row flex items-center gap-3 rounded-2xl bg-surface p-5 sm:p-6"
     >
       <span className="min-w-0 flex-1">
         <span className="block font-display text-lg font-semibold leading-snug">

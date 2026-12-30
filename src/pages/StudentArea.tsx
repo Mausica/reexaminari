@@ -78,7 +78,7 @@ function MyReports() {
     >
       <section className="relief rounded-2xl bg-accent p-5 text-on-accent sm:p-6">
         <p>
-          <span className="block font-display text-4xl font-semibold leading-none tabular-nums">
+          <span className="title-lg block text-4xl font-semibold leading-none tabular-nums">
             {used} din {REEXAM_MAX_PER_YEAR}
           </span>
           <span className="mt-1.5 block text-base text-on-accent-soft">
@@ -97,12 +97,12 @@ function MyReports() {
       {reports.length === 0 ? (
         <EmptyState>Nu ai depus încă niciun raport.</EmptyState>
       ) : (
-        <ul className={`mt-3 ${listClass}`}>
+        <ul className={`mt-3 overflow-hidden ${listClass}`}>
           {reports.map((r) => (
             <li key={r.id}>
               <Link
                 to={`/reexaminare/raport/${r.id}`}
-                className="flex items-center gap-3 py-4"
+                className="fill-row -mx-5 flex items-center gap-3 px-5 py-4 sm:-mx-6 sm:px-6"
               >
                 <span className="min-w-0 flex-1">
                   <span className="block break-words font-display text-lg font-semibold leading-snug">
@@ -136,7 +136,7 @@ function MyReport({ report }: { report: ReexaminationReport }) {
         className={`relief rounded-2xl p-5 sm:p-6 ${stageTone(report.status)}`}
       >
         <ReexamStatus status={report.status} onTone />
-        <h1 className="mt-8 break-words text-3xl font-semibold leading-tight">
+        <h1 className="title-lg mt-8 break-words text-3xl font-semibold leading-tight">
           {report.registrationNumber
             ? `Raport nr. ${report.registrationNumber}`
             : 'Raport de reexaminare'}

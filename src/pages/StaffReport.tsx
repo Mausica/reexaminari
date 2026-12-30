@@ -96,7 +96,7 @@ export function StaffReport({
         className={`relief rounded-2xl p-5 sm:p-6 lg:flex lg:items-end lg:justify-between lg:gap-6 ${stageTone(report.status)}`}
       >
         <div className="min-w-0">
-          <h1 className="break-words text-3xl font-semibold leading-tight">
+          <h1 className="title-lg break-words text-3xl font-semibold leading-tight">
             {report.studentFullName}
           </h1>
           <p className="mt-1 text-base text-slate-700">

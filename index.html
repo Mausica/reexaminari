@@ -29,6 +29,19 @@
         try {
           theme = localStorage.getItem('fssa_theme');
         } catch (e) {}
+        // A link from the academy site carries the theme chosen there.
+        var url = new URL(location.href);
+        var sent = url.searchParams.get('tema');
+        if (sent !== null) {
+          url.searchParams.delete('tema');
+          history.replaceState(history.state, '', url);
+          if (sent === 'light' || sent === 'dark') {
+            theme = sent;
+            try {
+              localStorage.setItem('fssa_theme', sent);
+            } catch (e) {}
+          }
+        }
         if (theme !== 'light' && theme !== 'dark') {
           theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         }

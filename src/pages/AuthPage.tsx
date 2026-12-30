@@ -1,13 +1,24 @@
 import { useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
-import { Button, Heading, iconButtonClass, Notice } from '../components/ui.tsx';
+import { Button, Notice } from '../components/ui.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
 import { friendlyError } from '../lib/errors.ts';
 import { useTheme } from '../lib/theme.ts';
 
+/** The academy site, a separate project. It opens in the theme used here. */
+function academyUrl(theme: string): string {
+  const url = new URL(
+    (import.meta.env.VITE_ACADEMY_URL as string | undefined) ||
+      'https://www.afahc.ro/'
+  );
+  url.searchParams.set('tema', theme);
+  return url.href;
+}
+
 /**
- * The first page: who it is from, what it is for, one button. Computers show
- * the two halves side by side, phones keep the button near the thumb.
+ * The first page, built like the home page of the academy: the name over the
+ * sky with a jet in front of it, and one dark band with the only button. The
+ * scene takes the height that is left, so a phone never has to scroll.
  */
 export function AuthPage() {
   const { signInWithGoogle, authError, clearError } = useAuth();
@@ -29,41 +40,73 @@ export function AuthPage() {
   };
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-6xl flex-col p-3 sm:p-5 lg:justify-center">
-      <div className="relative flex flex-1 flex-col gap-3 lg:grid lg:flex-none lg:grid-cols-2">
-        <section className="relief flex flex-1 flex-col items-center justify-center rounded-2xl bg-accent px-6 py-5 text-center text-on-accent lg:min-h-[38rem] lg:py-12">
+    <main className="flex min-h-dvh flex-col">
+      <section className="sky relief flex flex-1 flex-col text-white">
+        <header className="flex items-center justify-between gap-4 px-5 pt-4 sm:px-10 sm:pt-6 lg:px-16">
+          <a
+            href={academyUrl(theme)}
+            className="flex min-h-12 items-center gap-3 text-sm font-semibold leading-tight underline-offset-4 hover:underline sm:text-base sm:leading-tight"
+          >
+            <img
+              src="/assets/stema-afahc.svg"
+              alt=""
+              className="h-12 w-auto sm:h-14"
+            />
+            <span>
+              Academia Forțelor Aeriene
+              <br />
+              „Henri Coandă”
+            </span>
+          </a>
+          <button
+            type="button"
+            onClick={toggle}
+            aria-label={themeLabel}
+            title={themeLabel}
+            className="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors hover:bg-white/15"
+          >
+            <ThemeIcon className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </header>
+
+        <div className="sky-scene">
+          <h1 className="sky-title">Reexaminare</h1>
           <img
-            src="/assets/stema-afahc.svg"
-            alt="Stema Academiei Forțelor Aeriene „Henri Coandă”"
-            className="h-[15dvh] min-h-20 w-auto sm:h-[26dvh] lg:h-72"
+            src="/assets/f16.webp"
+            alt=""
+            width="1700"
+            height="1321"
+            className="sky-jet"
           />
-          <p className="mt-3 font-display text-lg font-semibold leading-snug text-balance lg:mt-10 lg:text-xl">
-            Academia Forțelor Aeriene „Henri Coandă”
+          <p className="cut-label absolute bottom-0 left-0 bg-paper py-2.5 pl-5 pr-10 text-sm font-semibold text-band sm:pl-10 sm:text-base lg:pl-16">
+            Facultatea de Sisteme de Securitate Aeriană
           </p>
-          <p className="mt-1 text-sm text-on-accent-soft lg:text-base">
-            Facultatea de Sisteme și Securitate Aeriană
-          </p>
-        </section>
+        </div>
+      </section>
 
-        <section className="flex flex-col rounded-2xl bg-surface p-5 sm:p-10">
-          <Heading lead="Raportul tău de" title="Reexaminare" />
-          <p className="mt-3 max-w-sm text-base text-slate-600 lg:text-lg">
-            Ceri mărirea notei, semnezi cu contul academiei și vezi aici când
-            este avizat.
-          </p>
-
-          <div className="mt-auto pt-6 sm:pt-10">
-            {authError && (
-              <div className="mb-4">
-                <Notice tone="error">
-                  {friendlyError(
-                    new Error(authError),
-                    'Conectarea nu a reușit. Încercați din nou.'
-                  )}
-                </Notice>
-              </div>
-            )}
+      <section className="bg-band px-5 pb-6 pt-5 text-white sm:px-10 sm:py-8 lg:px-16">
+        {authError && (
+          <div className="mb-5">
+            <Notice tone="error">
+              {friendlyError(
+                new Error(authError),
+                'Conectarea nu a reușit. Încercați din nou.'
+              )}
+            </Notice>
+          </div>
+        )}
+        <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between md:gap-10">
+          <div className="max-w-xl">
+            <p className="font-display text-xl font-semibold leading-snug sm:text-2xl">
+              Raportul tău pentru mărirea notei
+            </p>
+            <p className="mt-1 text-base text-on-band">
+              Îl depui, îl semnezi și vezi la cine a ajuns.
+            </p>
+          </div>
+          <div className="md:w-80 md:shrink-0">
             <Button
+              variant="onDark"
               className="min-h-14! w-full"
               disabled={submitting}
               onClick={() => void handleSignIn()}
@@ -71,24 +114,12 @@ export function AuthPage() {
               <GoogleLogo />
               {submitting ? 'Se conectează...' : 'Intră cu contul Google'}
             </Button>
-            <p className="mt-3 text-center text-sm text-slate-500">
+            <p className="mt-2 text-center text-sm text-on-band">
               Folosește contul instituțional @afahc.ro
             </p>
           </div>
-        </section>
-
-        <div className="absolute right-3 top-3 sm:right-5 sm:top-5">
-          <button
-            type="button"
-            onClick={toggle}
-            aria-label={themeLabel}
-            title={themeLabel}
-            className={iconButtonClass}
-          >
-            <ThemeIcon className="h-5 w-5" aria-hidden="true" />
-          </button>
         </div>
-      </div>
+      </section>
     </main>
   );
 }

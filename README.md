@@ -18,3 +18,8 @@ Platformă web pentru automatizarea secretariatului din cadrul **Academiei Forț
 npm install
 npm run dev
 ```
+
+`VITE_ACADEMY_URL` (vezi `.env.example`) este adresa la care duce stema de pe pagina de intrare.
+
+## Fotografii
+- `public/assets/f16.webp`, pe pagina de intrare: foto Laurențiu Turoi, arhiva MApN. Este nevoie de acordul autorului sau al MApN înainte de publicare.
