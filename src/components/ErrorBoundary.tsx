@@ -40,7 +40,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="px-4 py-2 bg-brand text-on-brand text-sm font-medium rounded-full cursor-pointer"
+              className="px-4 py-2 bg-brand text-on-brand text-sm font-medium rounded-lg cursor-pointer"
             >
               Reîncarcă pagina
             </button>

@@ -202,8 +202,7 @@ export async function saveReexamConfig(
 
 export async function fetchReexamDisciplines(): Promise<ReexamDiscipline[]> {
   try {
-    const q = query(collection(db, 'reexam_disciplines'), limit(50));
-    const snap = await getDocs(q);
+    const snap = await getDocs(collection(db, 'reexam_disciplines'));
     if (snap.empty) {
       return DEFAULT_REEXAM_DISCIPLINES;
     }
@@ -274,12 +273,13 @@ export async function fetchReexamReports(
   uid: string
 ): Promise<ReexaminationReport[]> {
   try {
+    // Staff get every report. With a limit, the oldest ones, which have waited
+    // the longest, would silently be missing from the list.
     const q =
       role === 'secretary' || role === 'dean'
         ? query(
             collection(db, 'reexam_reports'),
-            orderBy('createdAt', 'desc'),
-            limit(100)
+            orderBy('createdAt', 'desc')
           )
         : query(
             collection(db, 'reexam_reports'),

@@ -8,7 +8,7 @@ import {
   type ButtonHTMLAttributes,
   type ReactNode,
 } from 'react';
-import { ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { Link, useRouter } from '../lib/router.tsx';
 
 /* ---------- Buttons ---------- */
@@ -18,13 +18,13 @@ type Variant = 'primary' | 'secondary' | 'danger' | 'quiet';
 const VARIANTS: Record<Variant, string> = {
   primary: 'bg-brand text-on-brand hover:bg-brand-dark',
   secondary:
-    'bg-raised text-slate-900 hover:bg-slate-50',
+    'border border-slate-300 bg-raised text-slate-900 hover:bg-slate-50',
   danger: 'bg-red-700 text-on-brand hover:bg-red-800',
   quiet: 'text-brand hover:bg-slate-100',
 };
 
 export function buttonClass(variant: Variant = 'primary', extra = ''): string {
-  return `inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-base font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default ${VARIANTS[variant]} ${extra}`;
+  return `inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-6 text-base font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default ${VARIANTS[variant]} ${extra}`;
 }
 
 export function Button({
@@ -38,20 +38,14 @@ export function Button({
   );
 }
 
-/** A round, light button that holds a single icon. */
-export const roundClass =
-  'flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-raised text-slate-900 transition-colors hover:bg-slate-50 cursor-pointer';
+/** A square, light button that holds a single icon. */
+export const iconButtonClass =
+  'flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-raised text-slate-900 transition-colors hover:bg-slate-50 cursor-pointer disabled:cursor-default disabled:opacity-40';
 
-/** The arrow in the corner of a card that opens something. */
-export function CardArrow() {
-  return (
-    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-raised text-slate-900">
-      <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
-    </span>
-  );
-}
+/** One section of a page. */
+export const cardClass = 'rounded-2xl bg-surface p-5 sm:p-6';
 
-/** A quiet card that groups rows of the same kind. */
+/** A section that groups rows of the same kind. */
 export const listClass =
   'divide-y divide-slate-200 rounded-2xl bg-surface px-5 py-1 sm:px-6';
 
@@ -59,7 +53,7 @@ export const listClass =
 
 // 16px text: anything smaller makes iPhones zoom in when the field is focused.
 export const inputClass =
-  'w-full min-h-12 rounded-xl border border-slate-300 bg-raised px-4.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400';
+  'w-full min-h-12 rounded-lg border border-slate-300 bg-raised px-4 py-2.5 text-base text-slate-900 placeholder:text-slate-400';
 
 export function Field({
   label,
@@ -96,12 +90,30 @@ export function Field({
 
 /* ---------- Page structure ---------- */
 
-/** Two lines, one light and one bold. */
+/** One section of a page: a card with its name on top. */
+export function Section({
+  title,
+  className = '',
+  children,
+}: {
+  title: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className={`${cardClass} ${className}`}>
+      <h2 className="mb-4 text-lg font-semibold">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+/** Two lines, the second one stronger. */
 export function Heading({ lead, title }: { lead?: string; title: string }) {
   return (
-    <h1 className="min-w-0 break-words text-3xl leading-tight tracking-tight sm:text-4xl sm:leading-tight">
-      {lead && <span className="block font-light">{lead}</span>}
-      <span className="block font-bold">{title}</span>
+    <h1 className="min-w-0 break-words text-3xl leading-tight sm:text-4xl sm:leading-tight">
+      {lead && <span className="block font-normal">{lead}</span>}
+      <span className="block font-semibold">{title}</span>
     </h1>
   );
 }
@@ -111,16 +123,21 @@ export function Page({
   title,
   back,
   aside,
+  wide = false,
   children,
 }: {
   lead?: string;
   title: string;
   back?: { to: string; label: string };
   aside?: ReactNode;
+  /** For lists that use the whole width of a computer screen. */
+  wide?: boolean;
   children: ReactNode;
 }) {
   return (
-    <main className="mx-auto w-full max-w-3xl px-5 pb-16 pt-4 sm:pt-8">
+    <main
+      className={`mx-auto w-full px-5 pb-16 pt-6 sm:pt-8 ${wide ? 'max-w-7xl' : 'max-w-3xl'}`}
+    >
       {back && <BackLink {...back} />}
       <div className="mb-6 flex items-end justify-between gap-4">
         <Heading lead={lead} title={title} />
@@ -145,7 +162,7 @@ export function BackLink({
       to={to}
       className={`mb-5 inline-flex items-center gap-3 pr-3 text-base font-medium ${className}`}
     >
-      <span className={roundClass}>
+      <span className={iconButtonClass}>
         <ChevronLeft className="h-5 w-5" aria-hidden="true" />
       </span>
       {label}
@@ -153,7 +170,8 @@ export function BackLink({
   );
 }
 
-export function RowLink({
+/** A section that is one large link. */
+export function TileLink({
   to,
   title,
   detail,
@@ -163,10 +181,17 @@ export function RowLink({
   detail?: string;
 }) {
   return (
-    <Link to={to} className="flex min-h-16 items-center gap-3 py-3">
+    <Link
+      to={to}
+      className="flex items-center gap-3 rounded-2xl bg-surface p-5 transition-colors hover:bg-raised sm:p-6"
+    >
       <span className="min-w-0 flex-1">
-        <span className="block text-base font-medium">{title}</span>
-        {detail && <span className="block text-sm text-slate-500">{detail}</span>}
+        <span className="block font-display text-lg font-semibold leading-snug">
+          {title}
+        </span>
+        {detail && (
+          <span className="mt-1 block text-sm text-slate-600">{detail}</span>
+        )}
       </span>
       <ChevronRight
         className="h-5 w-5 shrink-0 text-slate-400"
@@ -178,15 +203,18 @@ export function RowLink({
 
 export function Disclosure({
   title,
+  defaultOpen = false,
   children,
 }: {
   title: string;
+  defaultOpen?: boolean;
   children: ReactNode;
 }) {
   // The content is mounted only while open, so a closed document never prints.
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   return (
     <details
+      open={open}
       className="group border-b border-slate-200 last:border-b-0"
       onToggle={(e) => setOpen(e.currentTarget.open)}
     >
@@ -203,7 +231,9 @@ export function Disclosure({
 }
 
 export function EmptyState({ children }: { children: ReactNode }) {
-  return <p className="py-12 text-center text-base text-slate-500">{children}</p>;
+  return (
+    <p className="py-12 text-center text-base text-slate-500">{children}</p>
+  );
 }
 
 export function Loading() {
@@ -262,7 +292,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         role="status"
-        className="pointer-events-none fixed inset-x-0 top-5 z-50 flex justify-center px-4"
+        className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4"
       >
         {toast && (
           <p
@@ -313,12 +343,12 @@ export function Sheet({
     >
       <div className="p-6">
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
+          <h2 className="text-2xl font-semibold">{title}</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Închide"
-            className={roundClass}
+            className={iconButtonClass}
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>

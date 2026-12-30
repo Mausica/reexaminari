@@ -1,16 +1,26 @@
-import { useEffect, useRef, useState, type ComponentProps } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from 'react';
 import { Printer, ZoomIn, ZoomOut } from 'lucide-react';
 import type { ReexaminationReport } from '../shared/types.ts';
 import { ReexamDocumentPreview } from './ReexamDocumentPreview.tsx';
+import { PdfButton } from './ReportParts.tsx';
 import { Button } from './ui.tsx';
 
 const SHEET_WIDTH = 760;
 
 /** The official A4 form. On narrow screens it is scaled to fit, with a zoom. */
 export function DocumentSheet({
-  printable = false,
+  tools,
   ...preview
-}: ComponentProps<typeof ReexamDocumentPreview> & { printable?: boolean }) {
+}: ComponentProps<typeof ReexamDocumentPreview> & {
+  /** Buttons above the form, before the zoom. */
+  tools?: ReactNode;
+}) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState(1);
   const [enlarged, setEnlarged] = useState(false);
@@ -27,9 +37,10 @@ export function DocumentSheet({
 
   return (
     <div>
-      <div className="-ml-5 mb-2 flex">
+      <div className="mb-4 flex flex-wrap gap-2 empty:hidden">
+        {tools}
         {fit < 0.9 && (
-          <Button variant="quiet" onClick={() => setEnlarged((v) => !v)}>
+          <Button variant="secondary" onClick={() => setEnlarged((v) => !v)}>
             {enlarged ? (
               <ZoomOut className="h-5 w-5" aria-hidden="true" />
             ) : (
@@ -38,16 +49,10 @@ export function DocumentSheet({
             {enlarged ? 'Micșorează' : 'Mărește'}
           </Button>
         )}
-        {printable && (
-          <Button variant="quiet" onClick={() => window.print()}>
-            <Printer className="h-5 w-5" aria-hidden="true" />
-            Printează
-          </Button>
-        )}
       </div>
       <div ref={boxRef} className="a4-zoom overflow-x-auto">
         <div
-          className="a4-zoom"
+          className="a4-zoom mx-auto"
           style={{ width: SHEET_WIDTH, zoom: enlarged ? 1 : fit }}
         >
           <ReexamDocumentPreview {...preview} />
@@ -60,7 +65,15 @@ export function DocumentSheet({
 export function ReportDocument({ report }: { report: ReexaminationReport }) {
   return (
     <DocumentSheet
-      printable
+      tools={
+        <>
+          <PdfButton report={report} />
+          <Button variant="secondary" onClick={() => window.print()}>
+            <Printer className="h-5 w-5" aria-hidden="true" />
+            Printează
+          </Button>
+        </>
+      }
       studentFullName={report.studentFullName}
       studyYear={report.studyYear}
       specialization={report.specialization}

@@ -21,7 +21,7 @@ export function AuthPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-7 px-5 py-8">
-      <div className="rounded-2xl bg-accent px-6 py-12 text-center text-on-accent">
+      <div className="relief rounded-2xl bg-accent px-6 py-12 text-center text-on-accent">
         <img
           src="/assets/stema-afahc.svg"
           alt="Stema Academiei Forțelor Aeriene „Henri Coandă”"

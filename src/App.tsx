@@ -143,6 +143,7 @@ function StaffPages({ path }: { path: string }) {
       navItems={navItems}
       homeHref="/reexaminare/flux"
       onLogout={onLogout}
+      wide
     >
       <DataGate>
         {isSettings ? (

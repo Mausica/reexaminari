@@ -1,6 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { CheckCircle2 } from 'lucide-react';
-import { Button, Field, inputClass, Notice, Page } from '../components/ui.tsx';
+import {
+  Button,
+  cardClass,
+  Field,
+  inputClass,
+  Notice,
+  Page,
+} from '../components/ui.tsx';
 import { friendlyError } from '../lib/errors.ts';
 import { verifyPublicCodeDoc } from '../lib/firestoreService.ts';
 import { formatRomanianDate } from '../shared/templateEngine.ts';
@@ -50,14 +57,17 @@ export function VerifyPage({ initialCode = '' }: VerifyPageProps) {
           'Număr de înregistrare',
           `${result.registrationNumber} din ${formatRomanianDate(result.issuedAt)}`,
         ],
-        ['Program de studiu', `Anul ${result.studyYear}, ${result.specialization}`],
+        [
+          'Program de studiu',
+          `Anul ${result.studyYear}, ${result.specialization}`,
+        ],
         ['Tip adeverință', result.certificateLabel],
       ]
     : [];
 
   return (
     <Page title="Verificare adeverință">
-      <form onSubmit={handleSubmit} className="space-y-5">
+      <form onSubmit={handleSubmit} className={`space-y-5 ${cardClass}`}>
         <Field
           label="Codul din subsolul documentului"
           htmlFor="verification-code"

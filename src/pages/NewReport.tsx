@@ -4,11 +4,13 @@ import { DocumentSheet } from '../components/DocumentSheet.tsx';
 import { DisciplineList } from '../components/ReportParts.tsx';
 import {
   Button,
+  cardClass,
   Disclosure,
   Field,
   inputClass,
   Notice,
   Page,
+  Section,
   useToast,
 } from '../components/ui.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
@@ -16,7 +18,10 @@ import { useReexamData } from '../context/ReexamDataContext.tsx';
 import { friendlyError } from '../lib/errors.ts';
 import { createReexamReportDoc } from '../lib/reexamService.ts';
 import { Link, useRouter } from '../lib/router.tsx';
-import { countUsedReexamQuota, REEXAM_SESSIONS } from '../shared/reexamTemplate.ts';
+import {
+  countUsedReexamQuota,
+  REEXAM_SESSIONS,
+} from '../shared/reexamTemplate.ts';
 import { formatStudentFullName } from '../shared/templateEngine.ts';
 import type {
   AuthUser,
@@ -76,7 +81,10 @@ interface StepProps {
 }
 
 type RowErrors = Partial<
-  Record<'choice' | 'name' | 'titularName' | 'titularEmail' | 'examDate' | 'grade', string>
+  Record<
+    'choice' | 'name' | 'titularName' | 'titularEmail' | 'examDate' | 'grade',
+    string
+  >
 >;
 
 function localToday(): string {
@@ -225,21 +233,23 @@ export function NewReport({ draft, onDraft }: StepProps) {
       back={{ to: '/reexaminare', label: 'Rapoarte' }}
       aside={<span className="text-sm text-slate-500">Pasul 1 din 2</span>}
     >
-      <form noValidate onSubmit={handleSubmit} className="space-y-8">
-        <Field label="Sesiunea" htmlFor="session">
-          <select
-            id="session"
-            className={inputClass}
-            value={draft.session}
-            onChange={(e) => onDraft({ ...draft, session: e.target.value })}
-          >
-            {REEXAM_SESSIONS.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-        </Field>
+      <form noValidate onSubmit={handleSubmit} className="space-y-3">
+        <div className={cardClass}>
+          <Field label="Sesiunea" htmlFor="session">
+            <select
+              id="session"
+              className={inputClass}
+              value={draft.session}
+              onChange={(e) => onDraft({ ...draft, session: e.target.value })}
+            >
+              {REEXAM_SESSIONS.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
 
         {draft.rows.map((row, index) => (
           <DisciplineFields
@@ -323,7 +333,7 @@ function DisciplineFields({
   return (
     <fieldset
       id={`disciplina-${row.key}`}
-      className="scroll-mt-20 space-y-5 border-t border-slate-200 pt-6"
+      className={`scroll-mt-4 space-y-5 ${cardClass}`}
     >
       <legend className="sr-only">Disciplina {number ?? 1}</legend>
       {number && (
@@ -433,7 +443,7 @@ function DisciplineFields({
           {GRADES.map((grade) => (
             <label
               key={grade}
-              className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-slate-300 bg-raised text-lg tabular-nums has-checked:border-brand has-checked:bg-brand has-checked:font-semibold has-checked:text-on-brand has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand"
+              className="flex min-h-12 cursor-pointer items-center justify-center rounded-lg border border-slate-300 bg-raised text-lg tabular-nums has-checked:border-brand has-checked:bg-brand has-checked:font-semibold has-checked:text-on-brand has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand"
             >
               <input
                 type="radio"
@@ -553,8 +563,8 @@ export function SignReport({ draft, onDraft }: StepProps) {
         <span className="shrink-0 text-sm text-slate-500">Pasul 2 din 2</span>
       }
     >
-      <form noValidate onSubmit={handleSubmit} className="space-y-6">
-        <div className="flex items-start justify-between gap-4">
+      <form noValidate onSubmit={handleSubmit} className="space-y-3">
+        <div className={`flex items-start justify-between gap-4 ${cardClass}`}>
           <div className="min-w-0">
             <p className="break-words text-base font-medium">
               {applicant.fullName}
@@ -574,35 +584,41 @@ export function SignReport({ draft, onDraft }: StepProps) {
           )}
         </div>
 
-        <DisciplineList
-          disciplines={items}
-          examDateMeaning={config.examDateMeaning}
-          showDecision={false}
-        />
-
-        <Field label="Observații (opțional)" htmlFor="notes">
-          <textarea
-            id="notes"
-            rows={2}
-            maxLength={400}
-            className={inputClass}
-            value={draft.notes}
-            onChange={(e) => onDraft({ ...draft, notes: e.target.value })}
-          />
-        </Field>
-
-        <Disclosure title="Vezi documentul">
-          <DocumentSheet
-            studentFullName={applicant.fullName}
-            studyYear={applicant.studyYear}
-            specialization={applicant.specialization}
-            academicYear={config.academicYear}
-            targetSession={draft.session}
+        <Section title={items.length === 1 ? 'Disciplina' : 'Discipline'}>
+          <DisciplineList
             disciplines={items}
-            councilResolutionNumber={config.councilResolutionNumber}
             examDateMeaning={config.examDateMeaning}
+            showDecision={false}
           />
-        </Disclosure>
+        </Section>
+
+        <div className={cardClass}>
+          <Field label="Observații (opțional)" htmlFor="notes">
+            <textarea
+              id="notes"
+              rows={2}
+              maxLength={400}
+              className={inputClass}
+              value={draft.notes}
+              onChange={(e) => onDraft({ ...draft, notes: e.target.value })}
+            />
+          </Field>
+        </div>
+
+        <div className="rounded-2xl bg-surface px-5 py-1 sm:px-6">
+          <Disclosure title="Vezi documentul">
+            <DocumentSheet
+              studentFullName={applicant.fullName}
+              studyYear={applicant.studyYear}
+              specialization={applicant.specialization}
+              academicYear={config.academicYear}
+              targetSession={draft.session}
+              disciplines={items}
+              councilResolutionNumber={config.councilResolutionNumber}
+              examDateMeaning={config.examDateMeaning}
+            />
+          </Disclosure>
+        </div>
 
         <OverLimit count={items.length} />
 

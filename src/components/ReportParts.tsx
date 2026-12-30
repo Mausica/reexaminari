@@ -6,7 +6,7 @@ import type {
   ReexamDisciplineItem,
   ReexaminationReport,
 } from '../shared/types.ts';
-import { Button, listClass, useToast } from './ui.tsx';
+import { Button, useToast } from './ui.tsx';
 
 export function PdfButton({ report }: { report: ReexaminationReport }) {
   const toast = useToast();
@@ -16,9 +16,8 @@ export function PdfButton({ report }: { report: ReexaminationReport }) {
     setBusy(true);
     try {
       // Large (fonts and PDF library), so phones load it only when needed.
-      const { downloadReexamPdf } = await import(
-        '../utils/reexamPdfGenerator.ts'
-      );
+      const { downloadReexamPdf } =
+        await import('../utils/reexamPdfGenerator.ts');
       await downloadReexamPdf(report);
     } catch (err) {
       toast(friendlyError(err, 'Fișierul PDF nu a putut fi generat.'));
@@ -41,6 +40,7 @@ const DECISION = {
   in_asteptare: { label: 'Fără aviz încă', className: 'text-slate-500' },
 } as const;
 
+/** Each discipline is a lighter tile, to be placed inside a section. */
 export function DisciplineList({
   disciplines,
   examDateMeaning,
@@ -53,11 +53,14 @@ export function DisciplineList({
   renderActions?: (item: ReexamDisciplineItem, index: number) => ReactNode;
 }) {
   return (
-    <ul className={listClass}>
+    <ul className="space-y-2.5">
       {disciplines.map((d, index) => {
         const decision = DECISION[d.titularDecision];
         return (
-          <li key={`${d.disciplineId}-${index}`} className="py-4">
+          <li
+            key={`${d.disciplineId}-${index}`}
+            className="rounded-xl bg-raised p-4"
+          >
             <p className="break-words font-display text-lg font-semibold leading-snug">
               {d.disciplineName}
             </p>
@@ -66,7 +69,9 @@ export function DisciplineList({
               {examDateMeaning === 'data_dorita' ? 'data dorită' : 'examen din'}{' '}
               {formatRomanianDate(d.examDate)}
             </p>
-            <p className="break-words text-sm text-slate-600">{d.titularName}</p>
+            <p className="break-words text-sm text-slate-600">
+              {d.titularName}
+            </p>
             {showDecision && (
               <p className={`mt-1 text-sm font-medium ${decision.className}`}>
                 {decision.label}

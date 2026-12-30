@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { ChevronRight, Plus } from 'lucide-react';
 import { ReportDocument } from '../components/DocumentSheet.tsx';
-import { ReexamStatus } from '../components/ReexamStatus.tsx';
+import { ReexamStatus, stageTone } from '../components/ReexamStatus.tsx';
 import { ReexamTimeline } from '../components/ReexamTimeline.tsx';
-import { DisciplineList, PdfButton } from '../components/ReportParts.tsx';
+import { DisciplineList } from '../components/ReportParts.tsx';
 import {
   BackLink,
   buttonClass,
@@ -12,6 +12,7 @@ import {
   listClass,
   Notice,
   Page,
+  Section,
 } from '../components/ui.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
 import { useReexamData } from '../context/ReexamDataContext.tsx';
@@ -75,9 +76,9 @@ function MyReports() {
           : { to: '/reexaminare/setari', label: 'Setări' }
       }
     >
-      <section className="rounded-2xl bg-accent p-5 text-on-accent sm:p-6">
+      <section className="relief rounded-2xl bg-accent p-5 text-on-accent sm:p-6">
         <p>
-          <span className="block font-display text-4xl font-bold leading-none tabular-nums">
+          <span className="block font-display text-4xl font-semibold leading-none tabular-nums">
             {used} din {REEXAM_MAX_PER_YEAR}
           </span>
           <span className="mt-1.5 block text-base text-on-accent-soft">
@@ -129,22 +130,22 @@ function MyReports() {
 
 function MyReport({ report }: { report: ReexaminationReport }) {
   return (
-    <main className="mx-auto w-full max-w-3xl px-5 pb-16 pt-4 sm:pt-8">
+    <main className="mx-auto w-full max-w-3xl px-5 pb-16 pt-6 sm:pt-8">
       <BackLink to="/reexaminare" label="Rapoarte" />
-      <header className="rounded-2xl bg-accent p-5 text-on-accent sm:p-6">
-        <ReexamStatus status={report.status} />
-        <h1 className="mt-8 break-words text-3xl font-bold leading-tight tracking-tight">
+      <header
+        className={`relief rounded-2xl p-5 sm:p-6 ${stageTone(report.status)}`}
+      >
+        <ReexamStatus status={report.status} onTone />
+        <h1 className="mt-8 break-words text-3xl font-semibold leading-tight">
           {report.registrationNumber
             ? `Raport nr. ${report.registrationNumber}`
             : 'Raport de reexaminare'}
         </h1>
-        <p className="mt-1 text-base text-on-accent-soft">
-          {report.targetSession}
-        </p>
+        <p className="mt-1 text-base text-slate-700">{report.targetSession}</p>
       </header>
 
       {report.status === 'respins_automat' && (
-        <div className="mt-5">
+        <div className="mt-3">
           <Notice tone="error">
             Raportul depășește limita de {REEXAM_MAX_PER_YEAR} reexaminări pe an
             și a fost respins automat. Justificarea apare în PDF.
@@ -152,15 +153,11 @@ function MyReport({ report }: { report: ReexaminationReport }) {
         </div>
       )}
 
-      <section className="mt-8">
-        <h2 className="mb-4 text-lg font-semibold">Unde se află</h2>
-        <div className="rounded-2xl bg-surface p-5 sm:p-6">
-          <ReexamTimeline report={report} />
-        </div>
-      </section>
+      <Section title="Unde se află" className="mt-3">
+        <ReexamTimeline report={report} />
+      </Section>
 
-      <section className="mt-8">
-        <h2 className="mb-3 text-lg font-semibold">Discipline</h2>
+      <Section title="Discipline" className="mt-3">
         <DisciplineList
           disciplines={report.disciplines}
           examDateMeaning={report.examDateMeaning}
@@ -171,13 +168,10 @@ function MyReport({ report }: { report: ReexaminationReport }) {
             Observația ta: {report.studentNotes}
           </p>
         )}
-      </section>
+      </Section>
 
-      <div className="mt-6 rounded-2xl bg-surface px-5 py-1 sm:px-6">
+      <div className="mt-3 rounded-2xl bg-surface px-5 py-1 sm:px-6">
         <Disclosure title="Document">
-          <div className="mb-3">
-            <PdfButton report={report} />
-          </div>
           <ReportDocument report={report} />
         </Disclosure>
       </div>

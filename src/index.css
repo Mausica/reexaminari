@@ -1,34 +1,42 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Red Hat Text", system-ui, sans-serif;
-  --font-display: "Red Hat Display", system-ui, sans-serif;
+  --font-sans: "Archivo", system-ui, sans-serif;
+  --font-display: "Archivo", system-ui, sans-serif;
   --font-serif: "Liberation Serif", "Times New Roman", serif;
   --font-mono: ui-monospace, "Cascadia Mono", Menlo, monospace;
-  /* Large, soft corners; buttons are full pills */
-  --radius-lg: 0.75rem;
-  --radius-xl: 1.25rem;
-  --radius-2xl: 1.75rem;
+  /* Soft corners that grow with the element: control, tile, section */
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
+  --radius-2xl: 1.5rem;
   /* Black marks what is active or comes next */
   --color-brand: #141518;
   --color-brand-dark: #303237;
   --color-on-brand: #ffffff;
-  /* The only colour: one card on a page, the one that matters most */
-  --color-accent: #9db1c5;
+  /* The card that matters most on a page */
+  --color-accent: #8fa9c4;
   --color-on-accent: #121316;
-  --color-on-accent-soft: #2b3845;
-  /* Greys that get lighter with each layer: page, section, control */
-  --color-canvas: #d9dadc;
-  --color-surface: #ebecee;
+  --color-on-accent-soft: #22303e;
+  /* Where a report is, or how it ended. One soft colour for each, the same
+     on buttons, labels and on the report itself. */
+  --color-stage-titular: #e4d9c1;
+  --color-stage-sme: #c1d3e6;
+  --color-stage-decan: #d3cce1;
+  --color-stage-approved: #c5e0cf;
+  --color-stage-rejected: #ebcbc8;
+  /* Greys that get lighter with each layer: page, section, control. The page
+     is clearly darker than a section, so every section has a visible edge. */
+  --color-canvas: #bfc3c9;
+  --color-surface: #eceef0;
   --color-raised: #fcfcfd;
-  --color-slate-50: #f1f2f3;
-  --color-slate-100: #dfe0e3;
-  --color-slate-200: #d3d5d8;
-  --color-slate-300: #b6b9be;
-  --color-slate-400: #666a71;
-  --color-slate-500: #54585f;
-  --color-slate-600: #474a51;
-  --color-slate-700: #35383e;
+  --color-slate-50: #e2e5e8;
+  --color-slate-100: #d9dce1;
+  --color-slate-200: #ccd0d5;
+  --color-slate-300: #a5aab1;
+  --color-slate-400: #5f636a;
+  --color-slate-500: #4a4e55;
+  --color-slate-600: #3f434a;
+  --color-slate-700: #2f3237;
   --color-slate-900: #121316;
   --color-red-50: #f2dada;
   --color-red-700: #a11212;
@@ -58,19 +66,24 @@
 /* The same names with evening values, so pages need no dark variants. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-canvas: #0f1012;
-  --color-surface: #1c1d20;
-  --color-raised: #2c2e32;
+  --color-canvas: #0b0c0e;
+  --color-surface: #1f2124;
+  --color-raised: #313439;
   --color-brand: #e3e5e8;
   --color-brand-dark: #cdd0d5;
   --color-on-brand: #141518;
   --color-accent: #364a5e;
   --color-on-accent: #edf1f5;
   --color-on-accent-soft: #c4d0dc;
-  --color-slate-50: #383a3f;
-  --color-slate-100: #2f3135;
-  --color-slate-200: #313338;
-  --color-slate-300: #4c4f55;
+  --color-stage-titular: #4a4130;
+  --color-stage-sme: #2b405a;
+  --color-stage-decan: #403a54;
+  --color-stage-approved: #1f4432;
+  --color-stage-rejected: #572b2d;
+  --color-slate-50: #3d4046;
+  --color-slate-100: #34373c;
+  --color-slate-200: #36393e;
+  --color-slate-300: #50545b;
   --color-slate-400: #989ca3;
   --color-slate-500: #a1a5ac;
   --color-slate-600: #b4b7bd;
@@ -98,13 +111,21 @@
   }
 
   h1, h2, h3, h4 {
-    font-family: var(--font-display);
     text-wrap: balance;
+  }
+
+  /* Headings and large numbers use the wide cut of the font */
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    font-stretch: 116%;
+    letter-spacing: -0.02em;
   }
 
   /* The official document keeps its own font */
   .a4-print-sheet :is(h1, h2, h3, h4) {
     font-family: inherit;
+    font-stretch: 100%;
+    letter-spacing: normal;
   }
 
   /* One arrow, the same on every phone and browser */
@@ -125,6 +146,24 @@
   }
 }
 
+/* Faint contour lines, as on a map, behind the content of a card */
+.relief {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.relief::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: currentColor;
+  opacity: 0.14;
+  -webkit-mask: url("/assets/relief.svg") center / cover;
+  mask: url("/assets/relief.svg") center / cover;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
@@ -139,11 +178,17 @@
   overscroll-behavior: contain;
   color: inherit;
   background: var(--color-surface);
-  border-radius: 1.75rem;
+  border-radius: 1.5rem;
 }
 
 .sheet::backdrop {
   background: rgb(15 16 18 / 0.5);
+}
+
+/* Prints the official document alone. The sheet has its own margins. */
+@page {
+  size: A4;
+  margin: 0;
 }
 
 @media print {
@@ -151,12 +196,15 @@
   body {
     background: #ffffff !important;
   }
-  body * {
-    visibility: hidden;
+  /* Everything that is neither the document nor around it takes no space, so
+     no blank pages follow. */
+  body:has(.a4-print-sheet)
+    *:not(:has(.a4-print-sheet), .a4-print-sheet, .a4-print-sheet *) {
+    display: none !important;
   }
-  .a4-print-sheet,
-  .a4-print-sheet * {
-    visibility: visible;
+  body *:has(.a4-print-sheet) {
+    position: static !important;
+    min-height: 0 !important;
   }
   .a4-zoom {
     zoom: 1 !important;
@@ -167,9 +215,11 @@
     left: 0;
     top: 0;
     width: 210mm;
-    min-height: 297mm;
     box-shadow: none !important;
     border: none !important;
     margin: 0 !important;
+    /* The same margins on every page of a longer document. */
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
 }

@@ -9,7 +9,8 @@ import {
   inputClass,
   Notice,
   Page,
-  RowLink,
+  Section,
+  TileLink,
   useToast,
 } from '../components/ui.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
@@ -78,35 +79,35 @@ function Menu() {
   const { reports, disciplines } = useReexamData();
   const done = checkScenarios(reports).filter((s) => s.done).length;
   return (
-    <Page title="Setări">
-      <div className="divide-y divide-slate-200 rounded-2xl bg-surface px-5 py-1 sm:px-6">
-        <RowLink
+    <Page wide title="Setări">
+      <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-3">
+        <TileLink
           to={`${BASE}/discipline`}
           title="Discipline"
           detail={`${disciplines.length} în catalog`}
         />
-        <RowLink
+        <TileLink
           to={`${BASE}/configurare`}
           title="Configurare"
           detail="An universitar, avizatori, termene"
         />
-        <RowLink
+        <TileLink
           to={`${BASE}/testare`}
           title="Testare și pregătire"
           detail={`${done} din 6 scenarii făcute`}
         />
-        <RowLink
+        <TileLink
           to={`${BASE}/pilot`}
           title="Despre pilot"
           detail="Cifre, plan, comparație, glosar"
         />
-        <RowLink
+        <TileLink
           to={`${BASE}/sablon`}
           title="Șablon Power Automate"
           detail="HTML pentru Microsoft 365"
         />
         {user?.role === 'secretary' && (
-          <RowLink
+          <TileLink
             to="/reexaminare"
             title="Depune un raport de test"
             detail="Formularul văzut de student"
@@ -183,7 +184,7 @@ function Disciplines() {
   };
 
   return (
-    <Page title="Discipline" back={BACK}>
+    <Page wide title="Discipline" back={BACK}>
       {error && (
         <div className="mb-5">
           <Notice tone="error">{error}</Notice>
@@ -191,7 +192,7 @@ function Disciplines() {
       )}
       <div className="rounded-2xl bg-surface px-5 py-1 sm:px-6">
         <Disclosure title="Adaugă o disciplină">
-          <form noValidate onSubmit={add} className="space-y-5">
+          <form noValidate onSubmit={add} className="max-w-2xl space-y-5">
             <Field label="Cod" htmlFor="d-code">
               <input
                 id="d-code"
@@ -284,12 +285,10 @@ function Disciplines() {
         </Disclosure>
       </div>
 
-      {disciplines.length === 0 && (
-        <EmptyState>Catalogul este gol.</EmptyState>
-      )}
-      <ul className="mt-3 divide-y divide-slate-200 rounded-2xl bg-surface px-5 py-1 sm:px-6">
+      {disciplines.length === 0 && <EmptyState>Catalogul este gol.</EmptyState>}
+      <ul className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-3">
         {disciplines.map((d) => (
-          <li key={d.id} className="py-4">
+          <li key={d.id} className="min-w-0 rounded-2xl bg-surface p-5">
             <p className="text-base font-medium">{d.name}</p>
             <p className="mt-0.5 text-sm text-slate-600">
               {d.code}, anul {d.studyYear}, semestrul {d.semester}
@@ -382,84 +381,102 @@ function Configuration() {
 
   return (
     <Page title="Configurare" back={BACK}>
-      <form noValidate onSubmit={save} className="space-y-5">
-        {textField('academicYear', 'An universitar')}
-        {textField('councilResolutionNumber', 'Hotărârea Consiliului Facultății')}
-        <Field
-          label="Avertizează după câte zile (din 30)"
-          htmlFor="slaWarningDays"
-        >
-          <input
-            id="slaWarningDays"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={30}
-            className={`${inputClass} max-w-28`}
-            value={draft.slaWarningDays || ''}
-            onChange={(e) => set({ slaWarningDays: Number(e.target.value) })}
-          />
-        </Field>
-
-        <fieldset>
-          <legend className="mb-2 text-sm font-medium text-slate-700">
-            Ce înseamnă „Data examenului” în Anexa nr. 1
-          </legend>
-          <div className="space-y-2">
-            {(['data_notei', 'data_dorita'] as ReexamExamDateMeaning[]).map(
-              (mode) => {
-                const meta = REEXAM_EXAM_DATE_MEANING_LABELS[mode];
-                return (
-                  <label
-                    key={mode}
-                    className="flex cursor-pointer items-start gap-3 rounded-xl border border-transparent bg-surface p-4 has-checked:border-brand"
-                  >
-                    <input
-                      type="radio"
-                      name="examDateMeaning"
-                      className="mt-0.5 h-5 w-5 shrink-0 accent-brand"
-                      checked={draft.examDateMeaning === mode}
-                      onChange={() => set({ examDateMeaning: mode })}
-                    />
-                    <span>
-                      <span className="block text-base font-medium">
-                        {meta.short}
-                      </span>
-                      <span className="block text-sm text-slate-600">
-                        {meta.description}
-                      </span>
-                    </span>
-                  </label>
-                );
-              }
+      <form noValidate onSubmit={save} className="space-y-3">
+        <Section title="General">
+          <div className="space-y-5">
+            {textField('academicYear', 'An universitar')}
+            {textField(
+              'councilResolutionNumber',
+              'Hotărârea Consiliului Facultății'
+            )}
+            <Field
+              label="Avertizează după câte zile (din 30)"
+              htmlFor="slaWarningDays"
+            >
+              <input
+                id="slaWarningDays"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={30}
+                className={`${inputClass} max-w-28`}
+                value={draft.slaWarningDays || ''}
+                onChange={(e) =>
+                  set({ slaWarningDays: Number(e.target.value) })
+                }
+              />
+            </Field>
+            {textField(
+              'serviceAccountEmail',
+              'Cont de serviciu Microsoft 365',
+              'email'
             )}
           </div>
-        </fieldset>
+        </Section>
 
-        {textField('smeApproverName', 'Avizator SME')}
-        {textField('smeApproverEmail', 'Email SME', 'email')}
-        {textField('deanApproverName', 'Decan')}
-        {textField('deanApproverEmail', 'Email decan', 'email')}
-        {textField('serviceAccountEmail', 'Cont de serviciu Microsoft 365', 'email')}
+        <Section title="Ce înseamnă „Data examenului” în Anexa nr. 1">
+          <fieldset>
+            <legend className="sr-only">
+              Ce înseamnă „Data examenului” în Anexa nr. 1
+            </legend>
+            <div className="space-y-2">
+              {(['data_notei', 'data_dorita'] as ReexamExamDateMeaning[]).map(
+                (mode) => {
+                  const meta = REEXAM_EXAM_DATE_MEANING_LABELS[mode];
+                  return (
+                    <label
+                      key={mode}
+                      className="flex cursor-pointer items-start gap-3 rounded-xl border border-transparent bg-raised p-4 has-checked:border-brand"
+                    >
+                      <input
+                        type="radio"
+                        name="examDateMeaning"
+                        className="mt-0.5 h-5 w-5 shrink-0 accent-brand"
+                        checked={draft.examDateMeaning === mode}
+                        onChange={() => set({ examDateMeaning: mode })}
+                      />
+                      <span>
+                        <span className="block text-base font-medium">
+                          {meta.short}
+                        </span>
+                        <span className="block text-sm text-slate-600">
+                          {meta.description}
+                        </span>
+                      </span>
+                    </label>
+                  );
+                }
+              )}
+            </div>
+          </fieldset>
+        </Section>
 
-        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-transparent bg-surface p-4">
-          <input
-            type="checkbox"
-            className="mt-0.5 h-6 w-6 shrink-0 accent-brand"
-            checked={draft.enforceStrictTitularEmail}
-            onChange={(e) =>
-              set({ enforceStrictTitularEmail: e.target.checked })
-            }
-          />
-          <span>
-            <span className="block text-base font-medium">
-              Doar titularul poate aviza disciplina lui
-            </span>
-            <span className="block text-sm text-slate-600">
-              Lăsați debifat numai pentru testarea dintr-un singur cont.
-            </span>
-          </span>
-        </label>
+        <Section title="Avizatori">
+          <div className="space-y-5">
+            {textField('smeApproverName', 'Avizator SME')}
+            {textField('smeApproverEmail', 'Email SME', 'email')}
+            {textField('deanApproverName', 'Decan')}
+            {textField('deanApproverEmail', 'Email decan', 'email')}
+            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-transparent bg-raised p-4">
+              <input
+                type="checkbox"
+                className="mt-0.5 h-6 w-6 shrink-0 accent-brand"
+                checked={draft.enforceStrictTitularEmail}
+                onChange={(e) =>
+                  set({ enforceStrictTitularEmail: e.target.checked })
+                }
+              />
+              <span>
+                <span className="block text-base font-medium">
+                  Doar titularul poate aviza disciplina lui
+                </span>
+                <span className="block text-sm text-slate-600">
+                  Lăsați debifat numai pentru testarea dintr-un singur cont.
+                </span>
+              </span>
+            </label>
+          </div>
+        </Section>
 
         {error && <Notice tone="error">{error}</Notice>}
         <Button type="submit" disabled={saving} className="w-full sm:w-auto">
@@ -578,8 +595,9 @@ function Testing() {
 
 function Pilot() {
   const { reports, config } = useReexamData();
-  const count = (test: (status: (typeof reports)[number]['status']) => boolean) =>
-    reports.filter((r) => test(r.status)).length;
+  const count = (
+    test: (status: (typeof reports)[number]['status']) => boolean
+  ) => reports.filter((r) => test(r.status)).length;
   const stats: Array<[string, string | number]> = [
     ['Rapoarte în total', reports.length],
     ['În lucru', count(isReexamOpenStatus)],
@@ -593,7 +611,10 @@ function Pilot() {
     <Page title="Despre pilot" back={BACK}>
       <dl className="divide-y divide-slate-200 rounded-2xl bg-surface px-5 py-1 sm:px-6">
         {stats.map(([label, value]) => (
-          <div key={label} className="flex items-baseline justify-between gap-4 py-3">
+          <div
+            key={label}
+            className="flex items-baseline justify-between gap-4 py-3"
+          >
             <dt className="text-base text-slate-600">{label}</dt>
             <dd className="text-lg font-semibold tabular-nums">{value}</dd>
           </div>

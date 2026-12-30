@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { LogOut, Menu, Moon, Sun, X, type LucideIcon } from 'lucide-react';
 import { Link, useRouter } from '../lib/router.tsx';
 import { useTheme } from '../lib/theme.ts';
-import { roundClass } from './ui.tsx';
+import { iconButtonClass } from './ui.tsx';
 
 export interface NavItem {
   label: string;
@@ -12,19 +12,28 @@ export interface NavItem {
   count?: number;
 }
 
+const groupClass = 'gap-1 rounded-xl bg-surface p-1';
+const toolClass =
+  'flex h-12 w-12 cursor-pointer items-center justify-center rounded-lg transition-colors hover:bg-raised';
+const menuRow =
+  'flex min-h-14 w-full items-center gap-4 rounded-lg px-5 text-lg cursor-pointer';
+
 /**
- * A website header that scrolls away with the page.
- * Computers: the destinations are pills. Phones: one menu button opens them.
+ * A website header that scrolls away with the page: the crest, the pages in one
+ * group, the tools in another. Phones get one menu button for both groups.
  */
 export function AppShell({
   navItems = [],
   homeHref = '/',
   onLogout,
+  wide = false,
   children,
 }: {
   navItems?: NavItem[];
   homeHref?: string;
   onLogout?: () => void;
+  /** Staff pages use the whole width of a computer screen. */
+  wide?: boolean;
   children: ReactNode;
 }) {
   const { path } = useRouter();
@@ -45,31 +54,35 @@ export function AppShell({
     return () => window.removeEventListener('keydown', onKey);
   }, [menuOpen]);
 
-  const menuRow =
-    'flex min-h-14 w-full items-center gap-4 rounded-full px-5 text-lg cursor-pointer';
-
   return (
     <div className="min-h-dvh">
-      <header className="relative z-30 mx-auto flex max-w-3xl items-center gap-3 px-5 py-4 sm:py-6">
+      <header
+        className={`relative z-40 mx-auto flex items-center gap-3 px-5 py-3 md:grid md:grid-cols-[1fr_auto_1fr] md:py-5 ${
+          wide ? 'max-w-7xl' : 'max-w-3xl'
+        }`}
+      >
         <Link
           to={homeHref}
-          className="flex items-center gap-3 font-display text-lg font-bold"
+          className="flex items-center gap-3 justify-self-start font-display text-lg font-semibold"
         >
           <img src="/assets/stema-afahc.svg" alt="" className="h-12 w-auto" />
           Reexaminări
         </Link>
 
         {navItems.length > 0 && (
-          <nav aria-label="Navigare" className="mx-auto hidden gap-1.5 md:flex">
+          <nav
+            aria-label="Navigare"
+            className={`hidden md:col-start-2 md:flex ${groupClass}`}
+          >
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 to={item.href}
                 aria-current={item.active ? 'page' : undefined}
-                className={`flex min-h-12 items-center rounded-full px-5 text-base font-medium transition-colors ${
+                className={`flex min-h-12 items-center rounded-lg px-5 text-base font-medium transition-colors lg:px-6 ${
                   item.active
                     ? 'bg-brand text-on-brand'
-                    : 'bg-surface text-slate-700 hover:bg-raised'
+                    : 'text-slate-700 hover:bg-raised'
                 }`}
               >
                 {item.label}
@@ -84,7 +97,7 @@ export function AppShell({
         )}
 
         <div
-          className={`gap-1.5 ${navItems.length > 0 ? '' : 'ml-auto'} ${
+          className={`ml-auto md:col-start-3 md:justify-self-end ${groupClass} ${
             hasMenu ? 'hidden md:flex' : 'flex'
           }`}
         >
@@ -93,7 +106,7 @@ export function AppShell({
             onClick={toggle}
             aria-label={themeLabel}
             title={themeLabel}
-            className={roundClass}
+            className={toolClass}
           >
             <ThemeIcon className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -103,7 +116,7 @@ export function AppShell({
               onClick={onLogout}
               aria-label="Ieșire"
               title="Ieșire"
-              className={roundClass}
+              className={toolClass}
             >
               <LogOut className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -116,7 +129,7 @@ export function AppShell({
             onClick={() => setMenuOpen((open) => !open)}
             aria-label={menuOpen ? 'Închide meniul' : 'Meniu'}
             aria-expanded={menuOpen}
-            className={`ml-auto md:hidden ${roundClass}`}
+            className={`ml-auto md:hidden ${iconButtonClass}`}
           >
             {menuOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -129,7 +142,7 @@ export function AppShell({
         {menuOpen && (
           <>
             <div
-              className="fixed inset-0 -z-10 bg-black/30 md:hidden"
+              className="fixed inset-0 -z-10 bg-black/40 md:hidden"
               onClick={() => setMenuOpen(false)}
             />
             <nav

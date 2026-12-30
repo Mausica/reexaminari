@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import {
   Button,
+  cardClass,
   Field,
   inputClass,
   Notice,
@@ -74,7 +75,11 @@ export function ProfilePage({ gate = false }: { gate?: boolean }) {
       <p className="-mt-4 mb-6 text-base text-slate-600">
         Aceste date apar în raport. Cont: {user?.email}
       </p>
-      <form noValidate onSubmit={handleSubmit} className="space-y-5">
+      <form
+        noValidate
+        onSubmit={handleSubmit}
+        className={`space-y-5 ${cardClass}`}
+      >
         <Field label="Nume" htmlFor="lastName" error={errors.lastName}>
           <input
             id="lastName"
