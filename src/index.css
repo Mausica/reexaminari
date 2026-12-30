@@ -51,10 +51,9 @@
   --color-danger: #a11212;
   --color-danger-dark: #860e0e;
   --color-toast: #2c2e32;
-  /* The band of the first page, dark in both themes */
-  --color-band: #141518;
-  --color-on-band: #b9bdc3;
-  --color-paper: #ffffff;
+  /* The one label with an oblique cut, on a photo */
+  --color-label: #ffffff;
+  --color-on-label: #121316;
   --color-red-50: #f2dada;
   --color-red-700: #a11212;
   --color-red-800: #860e0e;
@@ -112,9 +111,8 @@
   --color-danger: #9c3632;
   --color-danger-dark: #ae403b;
   --color-toast: #363636;
-  --color-band: #141414;
-  --color-on-band: #a3a3a3;
-  --color-paper: #dedede;
+  --color-label: #dedede;
+  --color-on-label: #0a0a0a;
   --color-slate-50: #333333;
   --color-slate-100: #242424;
   --color-slate-200: #353535;
@@ -278,8 +276,8 @@
   clip-path: polygon(0 0, 100% 0, calc(100% - 22px) 100%, 0 100%);
 }
 
-/* The first page: the name fills the width and the jet passes in front of it.
-   The size follows the width; on a low screen it follows the height. */
+/* The panel of the first page: a jet over the sky, a little larger than the
+   panel. It keeps its shape in a tall, a wide and a small one. */
 .sky {
   background: linear-gradient(#164f90, #2d72b8 38%, #5a9ad6 78%, #83b4e2);
 }
@@ -288,35 +286,28 @@
   opacity: 0.09;
 }
 
-.sky-scene {
-  position: relative;
-  flex: 1;
-  min-height: 9.5rem;
-}
-
-.sky-title {
-  position: absolute;
-  inset: 3% 0 auto;
-  text-align: center;
-  font-size: min(12.4vw, 34dvh);
-  font-weight: 600;
-  font-stretch: 125%;
-  line-height: 1;
-  letter-spacing: -0.035em;
-}
-
 .sky-jet {
   position: absolute;
-  right: -3vw;
-  bottom: -9%;
-  width: auto;
+  /* Below the crest and the theme button, which share this panel up to 64rem */
+  top: 4rem;
+  right: -4%;
+  width: 124%;
   max-width: none;
-  height: 90%;
+  height: calc(100% - 3rem);
+  object-fit: contain;
+  object-position: right center;
+}
+
+@media (min-width: 64rem) {
+  .sky-jet {
+    top: 6%;
+    height: 100%;
+  }
 }
 
 :root[data-theme="dark"] {
   .sky {
-    background: linear-gradient(#0a0a0a 35%, #1c1c1c 80%, #262626);
+    background: linear-gradient(#191919 35%, #232323 80%, #2c2c2c);
   }
 
   .sky-jet {

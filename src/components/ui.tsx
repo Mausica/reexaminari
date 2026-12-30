@@ -13,7 +13,7 @@ import { Link, useRouter } from '../lib/router.tsx';
 
 /* ---------- Buttons ---------- */
 
-type Variant = 'primary' | 'secondary' | 'danger' | 'quiet' | 'onDark';
+type Variant = 'primary' | 'secondary' | 'danger' | 'quiet';
 
 const VARIANTS: Record<Variant, string> = {
   primary: 'bg-brand text-on-brand hover:bg-brand-dark',
@@ -21,8 +21,6 @@ const VARIANTS: Record<Variant, string> = {
     'border border-slate-300 bg-raised text-slate-900 hover:bg-slate-50',
   danger: 'bg-danger text-white hover:bg-danger-dark',
   quiet: 'text-brand hover:bg-slate-100',
-  // For a band that is dark in both themes.
-  onDark: 'bg-paper text-band hover:bg-white',
 };
 
 export function buttonClass(variant: Variant = 'primary', extra = ''): string {

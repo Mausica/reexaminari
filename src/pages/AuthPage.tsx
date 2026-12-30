@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
-import { Button, Notice } from '../components/ui.tsx';
+import { Button, Heading, iconButtonClass, Notice } from '../components/ui.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
 import { friendlyError } from '../lib/errors.ts';
 import { useTheme } from '../lib/theme.ts';
@@ -16,9 +16,9 @@ function academyUrl(theme: string): string {
 }
 
 /**
- * The first page, built like the home page of the academy: the name over the
- * sky with a jet in front of it, and one dark band with the only button. The
- * scene takes the height that is left, so a phone never has to scroll.
+ * The first page: a panel that says who it is from and one with the only
+ * button. They stand side by side when there is room. On a phone the picture
+ * takes the height that is left, so the page never has to scroll.
  */
 export function AuthPage() {
   const { signInWithGoogle, authError, clearError } = useAuth();
@@ -40,37 +40,9 @@ export function AuthPage() {
   };
 
   return (
-    <main className="flex min-h-dvh flex-col">
-      <section className="sky relief flex flex-1 flex-col text-white">
-        <header className="flex items-center justify-between gap-4 px-5 pt-4 sm:px-10 sm:pt-6 lg:px-16">
-          <a
-            href={academyUrl(theme)}
-            className="flex min-h-12 items-center gap-3 text-sm font-semibold leading-tight underline-offset-4 hover:underline sm:text-base sm:leading-tight"
-          >
-            <img
-              src="/assets/stema-afahc.svg"
-              alt=""
-              className="h-12 w-auto sm:h-14"
-            />
-            <span>
-              Academia Forțelor Aeriene
-              <br />
-              „Henri Coandă”
-            </span>
-          </a>
-          <button
-            type="button"
-            onClick={toggle}
-            aria-label={themeLabel}
-            title={themeLabel}
-            className="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors hover:bg-white/15"
-          >
-            <ThemeIcon className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </header>
-
-        <div className="sky-scene">
-          <h1 className="sky-title">Reexaminare</h1>
+    <main className="mx-auto flex min-h-dvh max-w-6xl flex-col p-3 sm:p-5 md:justify-center">
+      <div className="relative flex flex-1 flex-col gap-3 md:grid md:flex-none md:grid-cols-2">
+        <section className="sky relief min-h-52 flex-1 rounded-2xl text-white md:min-h-[min(38rem,calc(100dvh-2.5rem))]">
           <img
             src="/assets/f16.webp"
             alt=""
@@ -78,35 +50,45 @@ export function AuthPage() {
             height="1321"
             className="sky-jet"
           />
-          <p className="cut-label absolute bottom-0 left-0 bg-paper py-2.5 pl-5 pr-10 text-sm font-semibold text-band sm:pl-10 sm:text-base lg:pl-16">
+          <a
+            href={academyUrl(theme)}
+            className="absolute left-4 right-20 top-4 flex min-h-12 items-center gap-3 text-[clamp(0.75rem,3.6vw,0.875rem)] font-semibold leading-tight underline-offset-4 hover:underline lg:left-6 lg:right-6 lg:top-6 lg:text-base lg:leading-tight"
+          >
+            <img
+              src="/assets/stema-afahc.svg"
+              alt=""
+              className="h-12 w-auto lg:h-14"
+            />
+            <span>
+              Academia Forțelor Aeriene
+              <br />
+              „Henri Coandă”
+            </span>
+          </a>
+          <p className="cut-label absolute bottom-0 left-0 bg-label py-2.5 pl-4 pr-8 text-[clamp(0.75rem,3.6vw,0.875rem)] font-semibold text-on-label lg:pl-6 lg:pr-10 lg:text-base">
             Facultatea de Sisteme de Securitate Aeriană
           </p>
-        </div>
-      </section>
+        </section>
 
-      <section className="bg-band px-5 pb-6 pt-5 text-white sm:px-10 sm:py-8 lg:px-16">
-        {authError && (
-          <div className="mb-5">
-            <Notice tone="error">
-              {friendlyError(
-                new Error(authError),
-                'Conectarea nu a reușit. Încercați din nou.'
-              )}
-            </Notice>
-          </div>
-        )}
-        <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between md:gap-10">
-          <div className="max-w-xl">
-            <p className="font-display text-xl font-semibold leading-snug sm:text-2xl">
-              Raportul tău pentru mărirea notei
-            </p>
-            <p className="mt-1 text-base text-on-band">
-              Îl depui, îl semnezi și vezi la cine a ajuns.
-            </p>
-          </div>
-          <div className="md:w-80 md:shrink-0">
+        <section className="flex flex-col rounded-2xl bg-surface p-5 md:p-6 lg:p-10">
+          <Heading lead="Raportul tău de" title="Reexaminare" />
+          <p className="mt-3 max-w-sm text-base text-slate-600 lg:text-lg">
+            Ceri mărirea notei, semnezi cu contul academiei și vezi aici când
+            este avizat.
+          </p>
+
+          <div className="mt-auto pt-6">
+            {authError && (
+              <div className="mb-4">
+                <Notice tone="error">
+                  {friendlyError(
+                    new Error(authError),
+                    'Conectarea nu a reușit. Încercați din nou.'
+                  )}
+                </Notice>
+              </div>
+            )}
             <Button
-              variant="onDark"
               className="min-h-14! w-full"
               disabled={submitting}
               onClick={() => void handleSignIn()}
@@ -114,12 +96,24 @@ export function AuthPage() {
               <GoogleLogo />
               {submitting ? 'Se conectează...' : 'Intră cu contul Google'}
             </Button>
-            <p className="mt-2 text-center text-sm text-on-band">
+            <p className="mt-3 text-center text-sm text-slate-500">
               Folosește contul instituțional @afahc.ro
             </p>
           </div>
+        </section>
+
+        <div className="absolute right-3 top-3 md:right-[calc(50%+1.125rem)] lg:right-5 lg:top-5">
+          <button
+            type="button"
+            onClick={toggle}
+            aria-label={themeLabel}
+            title={themeLabel}
+            className={iconButtonClass}
+          >
+            <ThemeIcon className="h-5 w-5" aria-hidden="true" />
+          </button>
         </div>
-      </section>
+      </div>
     </main>
   );
 }
